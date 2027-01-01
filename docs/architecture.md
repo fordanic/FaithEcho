@@ -14,7 +14,19 @@ text starts a new group. This preserves incoming text order without
 waiting for a sentence boundary. Exact phrase alignment depends on how
 the provider groups its updates. Hiding Swedish changes only the current
 page. Session expiry, language changes and browser reconnection clear
-both texts together. Attendee audio playback is still pending.
+both texts together.
+
+Each live session owns one ordered synthesis queue per language.
+Translation deltas reach captions immediately. The same phrase splitter
+as the sample trial sends completed phrases to Google, including any
+remaining text when a provider stream ends. The queues stay active
+across brief RTMP interruptions. At timeout the server cancels unfinished
+synthesis and releases pending text and audio.
+
+A separate [speech stream](adr/0005-speech-playback.md) delivers new
+segments to each listening browser. The browser keeps playing its queue
+even after the caption session expires. The offline demo uses only
+scripted lines and locally installed browser voices.
 
 The host displays `/join` on the LAN. Segno generates the QR code in
 memory from the serving socket's local address and port. The code links
@@ -74,4 +86,4 @@ and diagnostics. Measure durations, counts and usage without recording content.
 
 The [first decision](adr/0001-local-service.md) sets the deployment model.
 The [local RTMP decision](adr/0003-local-rtmp-push.md) covers the test source.
-The church feed direction and the transport for translated audio remain open.
+The church feed direction remains open.

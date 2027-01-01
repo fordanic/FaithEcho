@@ -3,7 +3,21 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from faithecho.sample import Caption, Speech, run_sample
+from faithecho.sample import Caption, Phrase, Phrases, Speech, run_sample
+
+
+def test_phrases_use_first_arrival_for_join_and_latest_source_end_for_delay(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    now = 5.0
+    monkeypatch.setattr("faithecho.sample.time.monotonic", lambda: now)
+    split = Phrases()
+    assert split.add("First", 1) == []
+    now = 8.0
+    assert split.add(" phrase.", 6) == [Phrase("First phrase.", 6, 5)]
+    assert split.add("a" * 101, 7) == [Phrase("a" * 100, 7, 8)]
+    assert split.flush() == [Phrase("a", 7, 8)]
+    assert split.flush() == []
 
 
 @pytest.mark.parametrize("listeners", [1, 10])
