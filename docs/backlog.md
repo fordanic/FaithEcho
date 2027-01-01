@@ -2,11 +2,11 @@
 
 Work from top to bottom. Check off an item when its acceptance criteria
 are demonstrated. The [pilot checklist](../SPEC.md#local-pilot) defines the
-full trial. The local scaffold is ready. Product development starts at FE-01.
+full trial. Next up is the FE-02 sample trial.
 
 ## 1. Establish feasibility
 
-- [ ] **FE-01 — Compare providers.** Document dated pricing, Swedish input,
+- [x] **FE-01 — [Compare providers](provider-evaluation.md).** Document dated pricing, Swedish input,
   English and French output, streaming support and data retention for each
   candidate. Estimate both languages together for 120 minutes in SEK. Show
   assumptions for speech volume and currency conversion. Check the arithmetic
