@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FaithEcho</title>
     <link rel="stylesheet" href="style.css">
+    <script defer src="playback.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -74,6 +75,20 @@
           <p id="empty">Connecting…</p>
           <div role="log" aria-live="polite" tabindex="0" aria-labelledby="title"></div>
           <button id="latest" hidden>↓ Back to live</button>
+        </div>
+        <div class="listen-bar">
+          <button id="listen" aria-pressed="false" disabled>
+            <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"
+                 fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+              <path d="M3 16v-4a9 9 0 0 1 18 0v4M3 14h4v7H5a2 2 0 0 1-2-2Zm18 0h-4v7h2a2 2 0 0 0 2-2Z"/>
+              <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>
+            </svg>
+            <span>Listen</span>
+          </button>
+          <div class="playback-info">
+            <span id="audio-state" aria-live="polite"></span>
+            <span id="lag"></span>
+          </div>
         </div>
       </section>
     </main>

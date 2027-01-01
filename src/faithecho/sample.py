@@ -1,6 +1,7 @@
 """Share final caption deltas and ordered speech in a short, in-memory trial."""
 
 import asyncio
+import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from dataclasses import dataclass
 
@@ -24,6 +25,47 @@ type Translator = Callable[[str, bytes], AsyncIterator[Caption]]
 type Synthesizer = Callable[[str, str], Awaitable[bytes]]
 
 
+@dataclass(frozen=True)
+class Phrase:
+    text: str
+    source_end: float | None
+    started: float
+
+
+class Phrases:
+    """Split final translation deltas identically for the trial and live service."""
+
+    def __init__(self) -> None:
+        self.pending = ""
+        self.started = 0.0
+        self.end: float | None = None
+
+    def add(self, text: str, end: float | None) -> list[Phrase]:
+        if not text:
+            return []
+        if not self.pending:
+            self.started = time.monotonic()
+        self.pending += text
+        self.end = end
+        ready = []
+        while len(self.pending) > 100:
+            boundary = self.pending.rfind(" ", 1, 101)
+            if boundary < 0:
+                boundary = 100
+            part = self.pending[:boundary].strip()
+            if part:
+                ready.append(Phrase(part, end, self.started))
+            self.pending = self.pending[boundary:].lstrip()
+            self.started = time.monotonic()
+        if self.pending.rstrip().endswith((".", "!", "?")):
+            ready.extend(self.flush())
+        return ready
+
+    def flush(self) -> list[Phrase]:
+        text, self.pending = self.pending.strip(), ""
+        return [Phrase(text, self.end, self.started)] if text else []
+
+
 async def run_sample(
     pcm: bytes,
     translate: Translator,
@@ -37,35 +79,21 @@ async def run_sample(
             receive(event)
 
     async def stream(language: str) -> None:
-        phrases: asyncio.Queue[tuple[str, float | None] | None] = asyncio.Queue()
+        phrases: asyncio.Queue[Phrase | None] = asyncio.Queue()
+        split = Phrases()
 
         async def synthesize() -> None:
             while (phrase := await phrases.get()) is not None:
-                text, end = phrase
-                publish((language, Speech(await speak(language, text), end)))
+                publish((language, Speech(await speak(language, phrase.text), phrase.source_end)))
 
         async with asyncio.TaskGroup() as tasks:
             tasks.create_task(synthesize())
-            pending = ""
-            end = None
             async for delta in translate(language, pcm):
                 publish((language, delta))
-                if not delta.translation:
-                    continue
-                pending += delta.translation
-                end = delta.source_end
-                while len(pending) > 100:
-                    boundary = pending.rfind(" ", 1, 101)
-                    if boundary < 0:
-                        boundary = 100
-                    if pending[:boundary].strip():
-                        phrases.put_nowait((pending[:boundary].strip(), end))
-                    pending = pending[boundary:].lstrip()
-                if pending.rstrip().endswith((".", "!", "?")):
-                    phrases.put_nowait((pending.strip(), end))
-                    pending = ""
-            if pending.strip():
-                phrases.put_nowait((pending.strip(), end))
+                for phrase in split.add(delta.translation, delta.source_end):
+                    phrases.put_nowait(phrase)
+            for phrase in split.flush():
+                phrases.put_nowait(phrase)
             phrases.put_nowait(None)
 
     async with asyncio.TaskGroup() as tasks:

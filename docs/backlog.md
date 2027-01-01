@@ -2,8 +2,7 @@
 
 Work from top to bottom. Check off an item when its acceptance criteria
 are demonstrated. The [pilot checklist](../SPEC.md#local-pilot) defines the
-full trial. FE-06 needs a physical phone scan. FE-07 is the next
-implementation item.
+full trial. Next up is FE-08, the full service pilot.
 
 ## 1. Establish feasibility
 
@@ -36,11 +35,12 @@ implementation item.
 
 ## 3. Complete the attendee experience
 
-- [ ] **FE-06 — [Join by QR code](captions.md#display-the-qr-code).** Scan on
+- [x] **FE-06 — [Join by QR code](captions.md#display-the-qr-code).** Scan on
   a phone, choose a language without signing in and toggle matching Swedish
-  text. The rendered code decoded to the LAN page and independent mobile
-  browser tests passed. Confirm the scan with a physical phone camera.
-- [ ] **FE-07 — Listen independently.** Verify audio starts on a tap, plays
+  text. A manual phone scan opened captions and allowed language selection.
+  Two browser sessions verified independent Swedish visibility.
+- [x] **FE-07 — [Listen independently](captions.md#check-independent-playback).**
+  Verify audio starts on a tap, plays
   once in order and continues through RTMP loss and timeout. Test that
   reconnecting a phone or switching languages clears only that phone's queue.
 

@@ -1,4 +1,4 @@
-"""Serve live captions locally. Only --live sends RTMP audio to a paid service."""
+"""Serve captions and speech. Only --live sends content to paid services."""
 
 import argparse
 import asyncio
@@ -27,7 +27,8 @@ async def relay(feed: Captions, frames: AsyncIterator[bytes], translate: Transla
 
     async def captions(lang: str) -> None:
         async for caption in translate(lang, chunks(lang)):
-            feed.publish(lang, caption.translation, caption.original)
+            feed.publish(lang, caption.translation, caption.original, caption.source_end)
+        feed.flush(lang)
 
     first = await anext(frames, None)
     if not first:
@@ -95,17 +96,28 @@ async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
-    parser.add_argument("--live", action="store_true", help="Send RTMP audio to paid recognition")
+    parser.add_argument("--live", action="store_true", help="Use paid recognition and speech")
     parser.add_argument("--rtmp-port", type=int, default=1935)
     parser.add_argument("--soniox-region", choices=tuple(SONIOX), default="eu")
     args = parser.parse_args()
     key = os.getenv("SONIOX_API_KEY", "").strip()
-    if args.live and not key:
-        parser.error("Set SONIOX_API_KEY for --live")
+    google = os.getenv("GOOGLE_TTS_API_KEY", "").strip()
+    if args.live and not (key and google):
+        parser.error("Set SONIOX_API_KEY and GOOGLE_TTS_API_KEY for --live")
     if not 1 <= args.rtmp_port <= 65535:
         parser.error("Choose an RTMP port between 1 and 65535")
 
-    feed = Captions(demo=not args.live)
+    if not args.live:
+        await serve(args, Captions(demo=True))
+        return
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30)) as http:
+        client = Providers(http, key, google, region=args.soniox_region)
+        await serve(args, Captions(speak=client.speak), client.translate)
+
+
+async def serve(
+    args: argparse.Namespace, feed: Captions, translate: Translate | None = None
+) -> None:
     runner = web.AppRunner(
         attendee_app(feed), access_log=None, handler_cancellation=True, shutdown_timeout=1
     )
@@ -115,15 +127,13 @@ async def main() -> None:
         address = attendee_url(*runner.addresses[0][:2])
         print(f"Open {address}", flush=True)
         print(f"Show the QR code at {address}join", flush=True)
-        if not args.live:
+        if translate is None:
             await demo(feed)
             return
         url = f"rtmp://127.0.0.1:{args.rtmp_port}/live/service"
-        async with aiohttp.ClientSession() as http:
-            client = Providers(http, key, "", region=args.soniox_region)
-            while True:
-                async with aclosing(audio(url)) as frames:
-                    await relay(feed, frames, client.translate)
+        while True:
+            async with aclosing(audio(url)) as frames:
+                await relay(feed, frames, translate)
     finally:
         feed.end()
         await runner.cleanup()
