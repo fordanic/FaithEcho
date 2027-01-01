@@ -3,7 +3,8 @@
 Live English and French captions and speech for Swedish church services.
 
 **Current status** — The development environment and a static preview are
-ready. RTMP, translation, audio playback and phone access are planned.
+ready. The [FE-02 sample trial](docs/sample-trial.md) can test a local WAV
+with external providers. RTMP and the live attendee experience are planned.
 
 ## Get started
 
@@ -50,5 +51,6 @@ Coding agents must obtain explicit user approval before merging.
 - [Specification and pilot criteria](SPEC.md)
 - [Prioritised backlog](docs/backlog.md)
 - [Provider comparison and two-hour cost estimates](docs/provider-evaluation.md)
+- [Run and evaluate a short sample](docs/sample-trial.md)
 - [Architecture](docs/architecture.md) and [initial decision](docs/adr/0001-local-service.md)
 - [Working agreements for coding agents](AGENTS.md)

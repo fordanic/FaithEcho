@@ -2,7 +2,8 @@
 
 Work from top to bottom. Check off an item when its acceptance criteria
 are demonstrated. The [pilot checklist](../SPEC.md#local-pilot) defines the
-full trial. Next up is the FE-02 sample trial.
+full trial. FE-02 has an offline-tested runner. Live results and listener
+feedback are pending.
 
 ## 1. Establish feasibility
 
@@ -11,7 +12,7 @@ full trial. Next up is the FE-02 sample trial.
   candidate. Estimate both languages together for 120 minutes in SEK. Show
   assumptions for speech volume and currency conversion. Check the arithmetic
   with a worked example and identify any gap against the 25 SEK target.
-- [ ] **FE-02 — Test a short sample.** Produce both translations and speech
+- [ ] **FE-02 — [Test a short sample](sample-trial.md).** Produce both translations and speech
   from a Swedish clip suitable for external processing. Verify with fakes
   that adding listeners leaves provider call counts unchanged and captions
   arrive before slow audio. In a separate opt-in trial, report usage, delay
