@@ -19,4 +19,10 @@ jobs:
         with:
           version: "0.11.29"
           enable-cache: true
+      - name: Ensure FFmpeg is available for the RTMP test
+        run: |
+          if ! command -v ffmpeg; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
       - run: make check

@@ -2,7 +2,7 @@
 
 Work from top to bottom. Check off an item when its acceptance criteria
 are demonstrated. The [pilot checklist](../SPEC.md#local-pilot) defines the
-full trial. Next up is FE-03, confirming RTMP ingestion.
+full trial. Next up is FE-04, automating sessions.
 
 ## 1. Establish feasibility
 
@@ -17,9 +17,10 @@ full trial. Next up is FE-03, confirming RTMP ingestion.
   arrive before slow audio. In a separate opt-in trial, report usage, delay
   and listener feedback privately. [ADR 0002](adr/0002-mvp-providers.md)
   records the MVP provider decision. Assess both languages in the pilot.
-- [ ] **FE-03 — Confirm RTMP direction.** Demonstrate a local prerecorded
-  stream using push or pull. Document the command, prerequisites and how
-  to reproduce feed start and loss. Verify recovery with a second connection.
+- [x] **FE-03 — [Confirm RTMP direction](rtmp.md).** Push a local prerecorded
+  stream to FaithEcho. Document the command, prerequisites and how to
+  reproduce feed start and loss. Verify recovery with a second connection.
+  [ADR 0003](adr/0003-local-rtmp-push.md) scopes this choice to the test source.
 
 ## 2. Follow the service
 
