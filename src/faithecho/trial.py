@@ -194,16 +194,15 @@ def review_app(
 
 
 async def review(results: dict[str, Result], pcm: bytes, reference: str) -> None:
-    """Offer the trial to local listeners for ten minutes, without access logs."""
+    """Serve the review from memory until the operator stops the process."""
     path = "/" + secrets.token_urlsafe(24)
     runner = web.AppRunner(review_app(results, path, pcm, reference), access_log=None)
     await runner.setup()
     try:
         await web.TCPSite(runner, "127.0.0.1", 0).start()
-        print(
-            f"Review for 10 minutes at http://127.0.0.1:{runner.addresses[0][1]}{path}", flush=True
-        )
-        await asyncio.sleep(600)
+        url = f"http://127.0.0.1:{runner.addresses[0][1]}{path}"
+        print(f"Review at {url} (press Ctrl+C to stop)", flush=True)
+        await asyncio.Event().wait()
     finally:
         await runner.cleanup()
 
@@ -224,7 +223,7 @@ async def main() -> None:
         "--live", action="store_true", help="Send audio and translations to paid APIs"
     )
     parser.add_argument(
-        "--review", action="store_true", help="Enable temporary local listening page"
+        "--review", action="store_true", help="Serve a local listening page until Ctrl+C"
     )
     args = parser.parse_args()
     pcm, reference = load_clip(args.audio, args.reference, args.start, args.seconds)

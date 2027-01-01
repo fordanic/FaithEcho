@@ -3,10 +3,39 @@ import io
 import wave
 
 import pytest
-from aiohttp import ClientSession
+from aiohttp import ClientConnectorError, ClientSession
 from aiohttp.test_utils import TestServer
 
-from faithecho.trial import Result, collect, review_app
+from faithecho.trial import Result, collect, review, review_app
+
+
+def test_review_stays_available_until_cancelled(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def scenario() -> None:
+        loop = asyncio.get_running_loop()
+        clock = loop.time
+        ready: asyncio.Future[str] = loop.create_future()
+
+        def capture_url(message: str, *, flush: bool) -> None:
+            ready.set_result(next(word for word in message.split() if word.startswith("http://")))
+
+        monkeypatch.setattr("faithecho.trial.print", capture_url, raising=False)
+        task = asyncio.create_task(review({"en": Result(), "fr": Result()}, b"sv", "Hej"))
+        try:
+            url = await asyncio.wait_for(ready, timeout=3)
+            monkeypatch.setattr(loop, "time", lambda: clock() + 3600)
+            async with ClientSession() as client:
+                async with client.get(url) as response:
+                    assert response.status == 200
+                    assert "Hej" in await response.text()
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+        assert task.cancelled()
+        async with ClientSession() as client:
+            with pytest.raises(ClientConnectorError):
+                await client.get(url)
+
+    asyncio.run(scenario())
 
 
 def test_private_review_is_temporary_and_escapes_text() -> None:

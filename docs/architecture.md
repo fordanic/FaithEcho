@@ -4,7 +4,8 @@
 
 `make run` serves the static preview on this computer. The Python package
 owns the frontend assets. The separate [sample trial](sample-trial.md) uses
-aiohttp for provider connections and a temporary loopback listening page.
+aiohttp for provider connections and a loopback listening page that runs
+until manually stopped. This applies only to sample review.
 It reads a bounded WAV excerpt and sends it to two parallel Soniox sessions.
 Each session yields Swedish text and one translation. A separate queue per
 language keeps Google synthesis in order while captions continue to arrive.
