@@ -34,6 +34,17 @@ Use `uv run --locked pytest tests/integration -q` for focused feedback.
 Keep local recordings under the ignored `local/` directory, outside the
 served files. Do not commit credentials or service content.
 
+## Contributing
+
+Start each task from an up-to-date `main` on a short-lived branch such as
+`feature/fe-01-provider-evaluation`. Make focused commits, run `make check`
+and open a [pull request](.github/pull_request_template.md) targeting `main`.
+
+CI runs on pull requests targeting `main` and on pushes to `main`. To squash
+merge, bring the branch up to date, resolve review conversations and wait
+for the required `check` job to pass. GitHub deletes the merged branch.
+Coding agents must obtain explicit user approval before merging.
+
 ## Project guide
 
 - [Specification and pilot criteria](SPEC.md)
