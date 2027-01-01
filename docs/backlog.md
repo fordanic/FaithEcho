@@ -1,0 +1,47 @@
+# MVP backlog
+
+Work from top to bottom. Check off an item when its acceptance criteria
+are demonstrated. The [pilot checklist](../SPEC.md#local-pilot) defines the
+full trial. The local scaffold is ready. Product development starts at FE-01.
+
+## 1. Establish feasibility
+
+- [ ] **FE-01 — Compare providers.** Document dated pricing, Swedish input,
+  English and French output, streaming support and data retention for each
+  candidate. Estimate both languages together for 120 minutes in SEK. Show
+  assumptions for speech volume and currency conversion. Check the arithmetic
+  with a worked example and identify any gap against the 25 SEK target.
+- [ ] **FE-02 — Test a short sample.** Produce both translations and speech
+  from a Swedish clip suitable for external processing. Verify with fakes
+  that adding listeners leaves provider call counts unchanged and captions
+  arrive before slow audio. In a separate opt-in trial, report usage, delay
+  and listener feedback. Record the provider decision or remaining blocker.
+- [ ] **FE-03 — Confirm RTMP direction.** Demonstrate a local prerecorded
+  stream using push or pull. Document the command, prerequisites and how
+  to reproduce feed start and loss. Verify recovery with a second connection.
+
+## 2. Follow the service
+
+- [ ] **FE-04 — Automate sessions.** Simulate feed loss with a controllable
+  clock. At 90 seconds, reconnection keeps the session. At 120 seconds,
+  the old session ends and releases its content. A later feed starts fresh.
+- [ ] **FE-05 — Show live captions.** Two browser sessions on the LAN can
+  independently select English or French. A browser test with simulated
+  input verifies new attendees start live and see connection status changes.
+  Check that logs contain no transcript or audio.
+
+## 3. Complete the attendee experience
+
+- [ ] **FE-06 — Join by QR code.** Scan on a phone, choose a language without
+  signing in and toggle matching Swedish text. Test that changing preferences
+  leaves a second browser unchanged.
+- [ ] **FE-07 — Listen independently.** Verify audio starts on a tap, plays
+  once in order and continues through RTMP loss and timeout. Test that
+  reconnecting a phone or switching languages clears only that phone's queue.
+
+## 4. Evaluate the pilot
+
+- [ ] **FE-08 — Run a full service.** Complete the pilot checklist with
+  5–10 attendees over 90–120 minutes. Compare caption delay and projected
+  two-hour costs with targets. Report audio delay, comprehension and usability
+  issues without retaining session content. Prioritise fixes from the results.
