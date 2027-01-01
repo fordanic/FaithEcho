@@ -12,8 +12,16 @@ language keeps Google synthesis in order while captions continue to arrive.
 These are the [MVP providers](adr/0002-mvp-providers.md).
 
 The separate [RTMP check](rtmp.md) starts one FFmpeg listener per push
-on loopback. It counts incoming 16 kHz mono PCM samples in memory and
-starts another listener after feed loss. It does not call providers.
+on loopback. It counts 16 kHz mono PCM samples and discards the audio.
+The first decoded samples start or resume a session. When the pipe closes,
+the receiver starts another listener and waits asynchronously so the
+two-minute timer can run even if no publisher returns.
+
+`Sessions` owns the current state and calls its release function once at
+timeout or shutdown. It uses the event loop's monotonic clock and checks
+the deadline again on reconnect. A feed returning at exactly 120 seconds
+starts a new session even if the timer callback has yet to run. The RTMP
+check keeps only a session number and calls no providers.
 
 ## Intended pilot
 
