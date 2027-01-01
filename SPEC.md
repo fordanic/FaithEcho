@@ -127,8 +127,10 @@ fixtures by default. Run paid provider tests only when explicitly invoked.
 4. **Run the pilot.** Test the full duration with 5–10 attendees, review the
    results and prioritise the next changes based on what they experienced.
 
-### Technical decisions for the first iteration
+### Technical decisions
 
-- Compare providers against the cost, latency and quality targets.
+- Use [Soniox and Google Standard voices](docs/adr/0002-mvp-providers.md)
+  for the MVP. Revisit translation phrasing and speech rhythm after the
+  end-to-end pilot.
 - Choose whether the local RTMP test source pushes to FaithEcho or FaithEcho
   pulls from a stream URL.

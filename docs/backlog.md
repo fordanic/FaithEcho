@@ -2,8 +2,7 @@
 
 Work from top to bottom. Check off an item when its acceptance criteria
 are demonstrated. The [pilot checklist](../SPEC.md#local-pilot) defines the
-full trial. FE-02 has an offline-tested runner. Live results and listener
-feedback are pending.
+full trial. Next up is FE-03, confirming RTMP ingestion.
 
 ## 1. Establish feasibility
 
@@ -12,11 +11,12 @@ feedback are pending.
   candidate. Estimate both languages together for 120 minutes in SEK. Show
   assumptions for speech volume and currency conversion. Check the arithmetic
   with a worked example and identify any gap against the 25 SEK target.
-- [ ] **FE-02 — [Test a short sample](sample-trial.md).** Produce both translations and speech
+- [x] **FE-02 — [Test a short sample](sample-trial.md).** Produce both translations and speech
   from a Swedish clip suitable for external processing. Verify with fakes
   that adding listeners leaves provider call counts unchanged and captions
   arrive before slow audio. In a separate opt-in trial, report usage, delay
-  and listener feedback. Record the provider decision or remaining blocker.
+  and listener feedback privately. [ADR 0002](adr/0002-mvp-providers.md)
+  records the MVP provider decision. Assess both languages in the pilot.
 - [ ] **FE-03 — Confirm RTMP direction.** Demonstrate a local prerecorded
   stream using push or pull. Document the command, prerequisites and how
   to reproduce feed start and loss. Verify recovery with a second connection.
@@ -44,5 +44,18 @@ feedback are pending.
 
 - [ ] **FE-08 — Run a full service.** Complete the pilot checklist with
   5–10 attendees over 90–120 minutes. Compare caption delay and projected
-  two-hour costs with targets. Report audio delay, comprehension and usability
-  issues without retaining session content. Prioritise fixes from the results.
+  two-hour costs with targets. Collect separate English and French listener
+  assessments of comprehension and pronunciation. Report audio delay and
+  usability issues without retaining session content.
+
+## 5. Improve quality after the end-to-end pilot
+
+- [ ] **FE-09 — Evaluate translation phrasing.** Compare current captions
+  with an alternative translation of the same Swedish text. Have English
+  and French listeners assess naturalness, meaning, names and omissions.
+  Record the preferred approach and its effect on caption delay and cost.
+- [ ] **FE-10 — Evaluate speech rhythm.** Hold text and voice constant and
+  compare current phrase splitting with natural pause boundaries. Then
+  compare voices with the same boundaries. Have listeners assess rhythm
+  and clarity in both languages. Check playback delay and cost before
+  changing the defaults.

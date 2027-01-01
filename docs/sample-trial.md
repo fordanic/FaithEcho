@@ -1,8 +1,8 @@
 # FE-02 · Swedish sample trial
 
-The [provider comparison](provider-evaluation.md) proposed Soniox real-time
-translation and Google Standard voices. Live measurements and listener
-feedback are pending. Keep the provider decision open.
+The [MVP provider decision](adr/0002-mvp-providers.md) adopts Soniox real-time
+translation and Google Standard voices for the end-to-end pilot. Use this
+trial to compare a short sample independently of the live service.
 
 ## Validate locally
 
@@ -84,8 +84,7 @@ counts, captions during delayed synthesis, final text at stream end, ordered
 audio and access to both voices on the review page. Run `make check` to
 repeat these checks without a recording, keys or paid requests.
 
-For the live trial, record aggregate timing and usage, then ask a listener
-for each language to summarise the passage and flag omissions, name or
-number errors and distracting pronunciation. Keep feedback anonymous and
-exclude sermon content. Record the provider choice or the remaining blocker
-in the backlog once this evidence is available.
+Keep timing, usage and listener notes from private trials in the ignored
+`local/` directory. Exclude sermon content and identifying details.
+During the pilot, ask listeners in each language to summarise the passage
+and flag omissions, name or number errors and distracting pronunciation.
