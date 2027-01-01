@@ -11,6 +11,10 @@ Each session yields Swedish text and one translation. A separate queue per
 language keeps Google synthesis in order while captions continue to arrive.
 These are the [MVP providers](adr/0002-mvp-providers.md).
 
+The separate [RTMP check](rtmp.md) starts one FFmpeg listener per push
+on loopback. It counts incoming 16 kHz mono PCM samples in memory and
+starts another listener after feed loss. It does not call providers.
+
 ## Intended pilot
 
 One Python application on the operator's computer coordinates a single
@@ -44,4 +48,5 @@ Keep content in memory and exclude it from logs, persistent browser storage
 and diagnostics. Measure durations, counts and usage without recording content.
 
 The [first decision](adr/0001-local-service.md) sets the deployment model.
-RTMP push versus pull and browser transport remain open.
+The [local RTMP decision](adr/0003-local-rtmp-push.md) covers the test source.
+The church feed direction and browser transport remain open.

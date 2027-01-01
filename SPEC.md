@@ -10,8 +10,8 @@ Swedish. International visitors should be able to join just as easily.
 
 The first trial runs on one computer and its local network. A prerecorded
 Swedish service played over RTMP stands in for a live church audio feed.
-The trial assumes access to an RTMP stream. The church's actual audio setup
-and whether the computer will receive a push or pull a stream remain open.
+The local test source pushes audio to FaithEcho on the same computer.
+The church's actual audio setup and feed direction remain open.
 
 ## Attendee experience
 
@@ -132,5 +132,5 @@ fixtures by default. Run paid provider tests only when explicitly invoked.
 - Use [Soniox and Google Standard voices](docs/adr/0002-mvp-providers.md)
   for the MVP. Revisit translation phrasing and speech rhythm after the
   end-to-end pilot.
-- Choose whether the local RTMP test source pushes to FaithEcho or FaithEcho
-  pulls from a stream URL.
+- Use a [local RTMP push](docs/adr/0003-local-rtmp-push.md) for the prerecorded
+  test source.
