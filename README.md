@@ -2,11 +2,10 @@
 
 Live English and French captions and speech for Swedish church services.
 
-**Current status** — The development environment and a static preview are
-ready. The [FE-02 sample trial](docs/sample-trial.md) can test a local WAV
-with external providers. The [RTMP check](docs/rtmp.md) verifies local
-audio pushes, session recovery and automatic timeout. Live translation
-for phones is planned.
+**Current status** — [Live captions](docs/captions.md) are available in
+English and French. Run a sample service offline or connect a local RTMP
+push to paid recognition. QR entry, paired Swedish text and attendee
+audio are planned.
 
 ## Get started
 
@@ -14,15 +13,24 @@ Install [uv](https://docs.astral.sh/uv/) and GNU Make. Run these commands
 from the repository root. No API credentials or Node.js installation are needed.
 
 ```sh
-make check
 make run
 ```
 
-Open [the preview](http://127.0.0.1:8000) on this computer. Stop it with
-Ctrl+C. For another port, use `make run PORT=8080`. The preview serves only
-`src/faithecho/static/` on the loopback interface.
+Open [the sample service](http://127.0.0.1:8000) on this computer. Switch
+languages as the example captions arrive. Stop it with Ctrl+C. For another
+port, use `make run PORT=8080`. See [the phone guide](docs/captions.md)
+to try two devices on a trusted network.
 
 ## Development
+
+Install the matching headless Chromium for browser tests after cloning
+or updating Playwright. On Linux, add `--with-deps` if system libraries
+are missing.
+
+```sh
+uv run --locked playwright install --only-shell chromium
+make check
+```
 
 | Command | Purpose |
 | --- | --- |
@@ -57,5 +65,6 @@ Coding agents must obtain explicit user approval before merging.
 - [Provider comparison and two-hour cost estimates](docs/provider-evaluation.md)
 - [Run and evaluate a short sample](docs/sample-trial.md)
 - [Check local RTMP pushes and session recovery](docs/rtmp.md)
+- [Follow live captions on phones](docs/captions.md)
 - [Architecture](docs/architecture.md) and [initial decision](docs/adr/0001-local-service.md)
 - [Working agreements for coding agents](AGENTS.md)

@@ -10,7 +10,7 @@ sync:
 	$(UV) sync --locked
 
 run:
-	$(RUN) python -m http.server $(PORT) --bind 127.0.0.1 --directory src/faithecho/static
+	$(RUN) python -m faithecho.live --port $(PORT)
 
 format:
 	$(RUN) ruff format .

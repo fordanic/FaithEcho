@@ -1,9 +1,16 @@
 # Architecture
 
-## Current scaffold
+## Current application
 
-`make run` serves the static preview on this computer. The Python package
-owns the frontend assets. The separate [sample trial](sample-trial.md) uses
+`make run` serves [sample captions](captions.md) on loopback. Live mode
+decodes the local RTMP push and sends each PCM chunk to two shared
+translation streams. Each new push opens a fresh pair of provider
+connections. The attendee session spans brief feed interruptions.
+The [caption transport](adr/0004-caption-streams.md) delivers status and
+new translations in the selected language without replay. Audio playback
+and Swedish pairing are still pending.
+
+The separate [sample trial](sample-trial.md) uses
 aiohttp for provider connections and a loopback listening page that runs
 until manually stopped. This applies only to sample review.
 It reads a bounded WAV excerpt and sends it to two parallel Soniox sessions.
@@ -57,4 +64,4 @@ and diagnostics. Measure durations, counts and usage without recording content.
 
 The [first decision](adr/0001-local-service.md) sets the deployment model.
 The [local RTMP decision](adr/0003-local-rtmp-push.md) covers the test source.
-The church feed direction and browser transport remain open.
+The church feed direction and the transport for translated audio remain open.
