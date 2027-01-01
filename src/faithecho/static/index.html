@@ -5,15 +5,73 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FaithEcho</title>
     <link rel="stylesheet" href="style.css">
+    <script defer src="app.js"></script>
   </head>
   <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 42 42" width="40" height="40" aria-hidden="true">
+          <rect width="42" height="42" rx="13" fill="#174c42"/>
+          <path d="M9 19v4m6-10v16m6-21v26m6-21v16m6-10v4"
+                fill="none" stroke="#fff9e9" stroke-linecap="round" stroke-width="2.6"/>
+        </svg>
+        FaithEcho
+      </div>
+      <span role="status" id="status">Connecting…</span>
+    </header>
     <main>
-      <svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">
-        <path d="M12 52v6m12-21v36m12-45v54m12-68v68m12-54v54m12-45v36m12-21v6"/>
-      </svg>
-      <h1>FaithEcho</h1>
-      <p>Follow a Swedish church service in English or French with captions and audio.</p>
-      <aside>Local preview only. Live translation is not connected.</aside>
+      <div class="scene">
+        <svg viewBox="0 0 800 180" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+          <defs>
+            <path id="pine" d="M0 0l-6 17 3-1-7 14 5-2-9 17h12v6h4v-6h12L5 28l5 2-7-14 3 1Z"/>
+          </defs>
+          <circle cx="605" cy="90" r="52" fill="#f3bb84"/>
+          <path fill="#f5ddbd" d="M129 180q188-114 258-78t140 4Q635 66 712 95t88 16v69"/>
+          <path fill="#baccc0" d="M229 180q142-117 287-68t162-1q70-49 122-47v116"/>
+          <path fill="#94b4a1" d="M0 180Q200 117 333 131t209 4Q720 100 800 79v101"/>
+          <path fill="#6a9582" d="M0 117q127-14 285 25t238 7q166-45 277-35v66H0"/>
+          <g fill="#4a7565">
+            <use href="#pine" x="496" y="100"/><use href="#pine" x="516" y="85"/>
+            <use href="#pine" x="537" y="103"/><use href="#pine" x="677" y="82"/>
+            <use href="#pine" x="697" y="93"/><use href="#pine" x="717" y="74"/>
+          </g>
+          <path fill="#fff5da" d="M561 141V94h68l19 15v31Z"/>
+          <path fill="#e2c29c" d="M617 141v-34l16-15 17 15v34"/>
+          <path fill="#a45136" d="M552 107l18-20h65l21 21h-7l-16-15-16 15Z"/>
+          <path fill="#fffae9" d="M579 129V67h25v62"/>
+          <path fill="#274f48" d="M574 68l17-45 18 45ZM588 88v-9a3 3 0 0 1 6 0v9Zm40 45v-13a5 5 0 0 1 10 0v13Z"/>
+          <path stroke="#274f48" stroke-width="2" d="M591 14v20m-5-14h10"/>
+          <path fill="#366553" d="M124 180q65-38 222-15t217-24q79-32 237-14v53"/>
+          <g fill="#244f46">
+            <use href="#pine" transform="translate(748 43) scale(2.1)"/>
+            <use href="#pine" transform="translate(781 61) scale(1.7)"/>
+            <path d="M800 116q-96 14-181 64h181Z"/>
+          </g>
+          <path class="birds" stroke="#567769" stroke-width="2" fill="none" stroke-linecap="round"
+                d="M436 64q7 0 10 5 3-6 9-7m24-22q5-1 8 4 2-4 7-5"/>
+        </svg>
+        <div>
+          <span id="demo" hidden>Sample service</span>
+          <h1 id="title">Live captions</h1>
+        </div>
+      </div>
+      <section aria-labelledby="title">
+        <div class="tools">
+          <div class="languages">
+            <button lang="en" aria-pressed="true">English</button>
+            <button lang="fr" aria-pressed="false">Français</button>
+          </div>
+          <div class="sizes">
+            <button id="smaller" aria-label="Smaller text">A−</button>
+            <button id="larger" aria-label="Larger text">A+</button>
+          </div>
+        </div>
+        <div class="reader">
+          <p id="empty">Connecting…</p>
+          <div role="log" aria-live="polite" tabindex="0" aria-labelledby="title"></div>
+          <button id="latest" hidden>↓ Back to live</button>
+        </div>
+      </section>
     </main>
   </body>
 </html>
