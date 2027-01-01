@@ -7,7 +7,8 @@ It costs an estimated **12.39 SEK** for a two-hour service with 90 minutes of
 speech. Even 120 minutes of speech comes to **15.72 SEK**. It is the only
 option below the [25 SEK target](../SPEC.md#local-pilot) in all three scenarios
 at full rates. It needs two provider accounts. No API calls or quality tests
-were performed for this comparison. The provider decision stays open.
+were performed for this comparison. The subsequent
+[MVP decision](adr/0002-mvp-providers.md) records the chosen approach.
 
 ## What a two-hour service could cost
 

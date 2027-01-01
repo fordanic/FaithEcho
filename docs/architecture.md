@@ -3,7 +3,13 @@
 ## Current scaffold
 
 `make run` serves the static preview on this computer. The Python package
-owns the frontend assets. It has no third-party runtime dependencies.
+owns the frontend assets. The separate [sample trial](sample-trial.md) uses
+aiohttp for provider connections and a loopback listening page that runs
+until manually stopped. This applies only to sample review.
+It reads a bounded WAV excerpt and sends it to two parallel Soniox sessions.
+Each session yields Swedish text and one translation. A separate queue per
+language keeps Google synthesis in order while captions continue to arrive.
+These are the [MVP providers](adr/0002-mvp-providers.md).
 
 ## Intended pilot
 
@@ -12,9 +18,8 @@ service. Phones on the local network connect to that application. The
 computer needs internet access to call external AI providers.
 
 ```text
-RTMP audio → Swedish speech recognition → Swedish transcript
-                                           ├─ English captions → English speech
-                                           └─ French captions  → French speech
+RTMP audio ─┬─ Soniox → Swedish transcript + English captions → Google English speech
+            └─ Soniox → Swedish transcript + French captions  → Google French speech
 ```
 
 The server sends translated captions as soon as they are available, paired
@@ -39,4 +44,4 @@ Keep content in memory and exclude it from logs, persistent browser storage
 and diagnostics. Measure durations, counts and usage without recording content.
 
 The [first decision](adr/0001-local-service.md) sets the deployment model.
-Provider selection, RTMP push versus pull and browser transport remain open.
+RTMP push versus pull and browser transport remain open.

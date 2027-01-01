@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "English and French captions and speech for Swedish church services"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "aiohttp>=3.12,<4",
+]
 
 [build-system]
 requires = ["hatchling==1.32.0"]
