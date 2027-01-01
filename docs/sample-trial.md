@@ -26,7 +26,10 @@ Use a sample cleared for both external services. Create a private `.env`
 using the variable names in [the example](../.env.example). Keep existing
 keys intact. Never paste secrets into a command, commit or issue.
 
-- Set `SONIOX_API_KEY` for a [Soniox EU project](https://docs.soniox.com/data-residency).
+- Set `SONIOX_API_KEY` for a [regional Soniox project](https://docs.soniox.com/data-residency).
+  The default is EU. A key from another region can return HTTP 401.
+  Only add `--soniox-region us` for a US project if the recording is cleared
+  for processing in the US. The trial never switches regions automatically.
   Two [one-way translation streams](https://docs.soniox.com/translation/stt-translation/rt-translation)
   receive the same Swedish audio at playback speed.
 - Set `GOOGLE_TTS_API_KEY` for a billing-enabled Google project. Enable

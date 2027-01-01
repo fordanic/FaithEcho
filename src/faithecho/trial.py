@@ -18,7 +18,7 @@ from pathlib import Path
 import aiohttp
 from aiohttp import web
 
-from .providers import INPUT_RATE, OUTPUT_RATE, Providers
+from .providers import INPUT_RATE, OUTPUT_RATE, SONIOX, Providers
 from .sample import Caption, Event, Speech, run_sample
 
 
@@ -121,7 +121,7 @@ class Result:
         return stream.getvalue()
 
 
-async def collect(pcm: bytes) -> dict[str, Result]:
+async def collect(pcm: bytes, *, region: str = "eu") -> dict[str, Result]:
     soniox = os.getenv("SONIOX_API_KEY", "").strip()
     google = os.getenv("GOOGLE_TTS_API_KEY", "").strip()
     if not (soniox and google):
@@ -133,7 +133,7 @@ async def collect(pcm: bytes) -> dict[str, Result]:
         results[language].add(event, time.monotonic())
 
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=30)) as session:
-        client = Providers(session, soniox, google)
+        client = Providers(session, soniox, google, region=region)
         await run_sample(pcm, client.translate, client.speak, [receive])
     return results
 
@@ -189,6 +189,12 @@ async def main() -> None:
     parser.add_argument("--start", type=int, required=True, help="Offset in seconds")
     parser.add_argument("--seconds", type=int, required=True)
     parser.add_argument(
+        "--soniox-region",
+        choices=tuple(SONIOX),
+        default="eu",
+        help="Soniox project region for Swedish audio (default: eu)",
+    )
+    parser.add_argument(
         "--live", action="store_true", help="Send audio and translations to paid APIs"
     )
     parser.add_argument(
@@ -200,7 +206,8 @@ async def main() -> None:
     if not args.live:
         print("Offline only. No provider requests made.")
         return
-    results = await collect(pcm)
+    print(f"Soniox project region: {args.soniox_region}. Sending audio at playback speed.")
+    results = await collect(pcm, region=args.soniox_region)
     print(
         json.dumps({lang: result.summary(reference) for lang, result in results.items()}, indent=2)
     )
@@ -217,6 +224,8 @@ if __name__ == "__main__":
         # Never echo third-party payloads, private text or request headers.
         while isinstance(error, ExceptionGroup):
             error = error.exceptions[0]
+        if isinstance(error, RuntimeError) and str(error) == "Soniox error 401":
+            raise SystemExit("Soniox 401. Check the key and its project region.") from None
         if isinstance(error, RuntimeError) and re.fullmatch(
             r"(Google speech HTTP|Soniox error) \d+", str(error)
         ):

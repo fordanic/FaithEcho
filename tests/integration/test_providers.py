@@ -69,7 +69,7 @@ def test_two_streams_and_speech_over_local_connections(monkeypatch: pytest.Monke
         app.router.add_post("/speech", voice)
         events: list[Event] = []
         async with TestServer(app) as server, ClientSession() as session:
-            monkeypatch.setattr(providers, "SONIOX", str(server.make_url("/stream")))
+            monkeypatch.setitem(providers.SONIOX, "eu", str(server.make_url("/stream")))
             monkeypatch.setattr(providers, "GOOGLE", str(server.make_url("/speech")))
             client = providers.Providers(session, "synthetic", "test-key")
             async with asyncio.timeout(3):
@@ -80,5 +80,18 @@ def test_two_streams_and_speech_over_local_connections(monkeypatch: pytest.Monke
             assert first == Caption("Hej!", "", first.source_end)
             assert second == Caption("", text, first.source_end)
             assert speech == Speech(pcm, first.source_end)
+
+    asyncio.run(scenario())
+
+
+def test_soniox_region_defaults_to_eu_and_us_requires_explicit_selection() -> None:
+    async def scenario() -> None:
+        async with ClientSession() as session:
+            eu = providers.Providers(session, "synthetic", "test-key")
+            us = providers.Providers(session, "synthetic", "test-key", region="us")
+            assert eu.endpoint == "wss://stt-rt.eu.soniox.com/transcribe-websocket"
+            assert us.endpoint == "wss://stt-rt.soniox.com/transcribe-websocket"
+            with pytest.raises(ValueError):
+                providers.Providers(session, "synthetic", "test-key", region="auto")
 
     asyncio.run(scenario())

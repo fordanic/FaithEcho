@@ -11,7 +11,10 @@ import aiohttp
 
 from .sample import Caption
 
-SONIOX = "wss://stt-rt.eu.soniox.com/transcribe-websocket"
+SONIOX = {
+    "eu": "wss://stt-rt.eu.soniox.com/transcribe-websocket",
+    "us": "wss://stt-rt.soniox.com/transcribe-websocket",
+}
 GOOGLE = "https://texttospeech.googleapis.com/v1/text:synthesize"
 VOICES = {"en": "en-US-Standard-A", "fr": "fr-FR-Standard-F"}
 INPUT_RATE = 16_000
@@ -19,14 +22,19 @@ OUTPUT_RATE = 24_000
 
 
 class Providers:
-    def __init__(self, http: aiohttp.ClientSession, soniox: str, google: str) -> None:
+    def __init__(
+        self, http: aiohttp.ClientSession, soniox: str, google: str, *, region: str = "eu"
+    ) -> None:
+        if region not in SONIOX:
+            raise ValueError("Unsupported Soniox region")
+        self.endpoint = SONIOX[region]
         self.http = http
         self.soniox = soniox
         self.google = google
 
     async def translate(self, language: str, pcm: bytes) -> AsyncIterator[Caption]:
         headers = {"Authorization": f"Bearer {self.soniox}"}
-        async with self.http.ws_connect(SONIOX, headers=headers) as ws:
+        async with self.http.ws_connect(self.endpoint, headers=headers) as ws:
             await ws.send_json(
                 {
                     "model": "stt-rt-v6",
