@@ -2,10 +2,10 @@
 
 Live English and French captions and speech for Swedish church services.
 
-**Current status** — [Live captions](docs/captions.md) are available in
-English and French. Run a sample service offline or connect a local RTMP
-push to paid recognition. QR entry, paired Swedish text and attendee
-audio are planned.
+**Current status** — Attendees can [scan a QR code](docs/captions.md)
+and read English or French captions with optional Swedish text. Run a
+sample service offline or connect a local RTMP push to paid recognition.
+Attendee audio is planned.
 
 ## Get started
 
@@ -17,9 +17,10 @@ make run
 ```
 
 Open [the sample service](http://127.0.0.1:8000) on this computer. Switch
-languages as the example captions arrive. Stop it with Ctrl+C. For another
-port, use `make run PORT=8080`. See [the phone guide](docs/captions.md)
-to try two devices on a trusted network.
+languages or turn on **Show Swedish** as the example captions arrive.
+Stop it with Ctrl+C. For another port, use `make run PORT=8080`.
+The [QR preview](http://127.0.0.1:8000/join) points to this computer only.
+Follow [the phone guide](docs/captions.md) to display a code for the LAN.
 
 ## Development
 

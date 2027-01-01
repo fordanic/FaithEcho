@@ -37,12 +37,12 @@ def test_shared_streams_emit_before_feed_ends_without_logging_content(
         language = (await socket.receive_json())["translation"]["target_language"]
         targets.append(language)
         assert await socket.receive_bytes() == b"private-audio"
+        await socket.send_json({"tokens": [{"text": "private-" + language, "is_final": True}]})
         await socket.send_json(
             {
                 "tokens": [
-                    {"text": "private-original", "is_final": True},
                     {
-                        "text": "private-" + language,
+                        "text": "translation-" + language,
                         "is_final": True,
                         "translation_status": "translation",
                     },
@@ -75,7 +75,8 @@ def test_shared_streams_emit_before_feed_ends_without_logging_content(
                     tasks.create_task(relay(feed, audio(), client.translate))
                     for response in (first, second):
                         assert "live" in await event(response)
-                        assert await event(response) == 'data: {"text": "private-en"}\n'
+                        assert await event(response) == 'data: {"text": "", "sv": "private-en"}\n'
+                        assert await event(response) == 'data: {"text": "translation-en"}\n'
                     release.set()
                 assert "interrupted" in await event(first)
                 feed.end()
@@ -85,6 +86,7 @@ def test_shared_streams_emit_before_feed_ends_without_logging_content(
     asyncio.run(scenario())
     captured = capsys.readouterr()
     assert "private-" not in caplog.text + captured.out + captured.err
+    assert "translation-en" not in caplog.text + captured.out + captured.err
 
 
 def test_slow_stream_rejoins_live_and_session_end_discards_unsent_text() -> None:

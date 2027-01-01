@@ -7,8 +7,18 @@ decodes the local RTMP push and sends each PCM chunk to two shared
 translation streams. Each new push opens a fresh pair of provider
 connections. The attendee session spans brief feed interruptions.
 The [caption transport](adr/0004-caption-streams.md) delivers status and
-new translations in the selected language without replay. Audio playback
-and Swedish pairing are still pending.
+new translations with their Swedish source text without replay. The
+browser groups consecutive Swedish fragments with the following
+translation from the same stream. A new Swedish fragment after translated
+text starts a new group. This preserves incoming text order without
+waiting for a sentence boundary. Exact phrase alignment depends on how
+the provider groups its updates. Hiding Swedish changes only the current
+page. Session expiry, language changes and browser reconnection clear
+both texts together. Attendee audio playback is still pending.
+
+The host displays `/join` on the LAN. Segno generates the QR code in
+memory from the serving socket's local address and port. The code links
+to the attendee page and contains no credentials or session content.
 
 The separate [sample trial](sample-trial.md) uses
 aiohttp for provider connections and a loopback listening page that runs

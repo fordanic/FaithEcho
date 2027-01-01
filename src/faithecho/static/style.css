@@ -53,6 +53,38 @@ button:hover:not(:disabled) { background: #e8eee8 }
 .languages { padding: 4px; background: #f0f1eb; border-radius: 2rem }
 .languages button { padding: 0 1.4rem }
 .languages button[aria-pressed=true], #latest { background: #184f43; color: white }
+.swedish {
+  -webkit-tap-highlight-color: transparent;
+  margin-left: auto;
+  padding-right: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  font-size: .96rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+.swedish input {
+  appearance: none;
+  margin: 0;
+  padding: 3px;
+  width: 42px;
+  height: 24px;
+  background: #687d76;
+  border-radius: 2rem;
+  cursor: pointer;
+}
+.swedish input::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+}
+.swedish input:checked { background: #184f43 }
+.swedish input:checked::before { transform: translateX(18px) }
 .sizes button { width: 3rem; font: bold 1.05rem Georgia, serif }
 #larger { font-size: 1.35rem }
 .sizes::before { content: ""; height: 1.3rem; width: 1px; background: var(--line); order: 1 }
@@ -70,8 +102,39 @@ button:disabled { opacity: .4; cursor: default }
   scrollbar-width: thin;
 }
 .reader { font-size: clamp(1.5rem, 3.2vw, 2rem) }
+[role=log] [lang=sv] { display: none }
+.paired > span { display: block; margin-bottom: .85em; white-space: normal }
+.paired [lang=sv]:not(:empty) {
+  display: block;
+  margin-top: .2em;
+  padding-left: .7em;
+  border-left: 3px solid #d59b72;
+  color: #48635e;
+  font: .78em/1.5 system-ui, sans-serif;
+}
 #latest { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 0 1.2rem }
 #empty { position: absolute; top: 38%; width: 100%; text-align: center; margin: 0; font-size: 1.1rem; color: #567069; pointer-events: none }
+.join { max-width: 74rem; min-height: 100svh; display: grid; align-content: center; padding: 2rem }
+.join main { background: #fffefa; display: grid; grid-template-columns: 1fr 1fr }
+.invitation, .code { padding: clamp(1.5rem, 4vw, 3.5rem); align-content: center }
+.invitation { background: linear-gradient(140deg, #fcf3e3, #f8e3c9) }
+.invitation h1 { margin: 1em 0 .45em; max-width: 10ch }
+.invitation p { font-size: clamp(1rem, 1.65vw, 1.3rem); max-width: 33ch }
+.invitation p[lang=fr] { color: #48635e; margin-bottom: 0 }
+.code { text-align: center; min-width: 0 }
+.code img { display: block; width: 100%; height: auto; margin: auto auto 1rem }
+.code a { color: inherit; font-size: clamp(1rem, 1.6vw, 1.35rem); overflow-wrap: anywhere }
+.join aside { margin-top: 1rem; text-align: center; color: #8c492d }
+@media (max-width: 720px) {
+  .join { padding: 1rem }
+  .join main { grid-template-columns: 1fr }
+  .invitation h1 { max-width: none; margin-top: .65em; font-size: 2rem }
+  .invitation p { max-width: none; margin: .6rem 0 }
+  .code img { max-width: 21rem }
+  .tools { flex-wrap: wrap }
+  .swedish { order: 3; margin: 0; width: 100%; padding: 0; justify-content: space-between }
+  .swedish input { order: 2 }
+}
 @media (max-width: 650px) {
   body { padding: 0 .8rem 1rem }
   header { padding: 1.2rem .15rem }
@@ -84,10 +147,10 @@ button:disabled { opacity: .4; cursor: default }
   h1 { font-size: clamp(1.88rem, 8vw, 2.4rem) }
   #demo { font-size: .65rem }
   .tools, .reader { margin: 0 1.1rem }
-  .tools { padding: .9rem 0 }
+  .tools { padding: .9rem 0 .4rem }
   .languages button { padding: 0 .85rem; font-size: .9rem }
   .sizes button { width: 2.7rem }
-  [role=log] { height: max(17rem, 100dvh - 20rem); padding-top: 1rem }
+  [role=log] { height: max(15rem, 100dvh - 23rem); padding-top: 1rem }
 }
 @media (max-width: 370px) {
   .tools { margin: 0 .6rem }
