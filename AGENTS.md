@@ -4,6 +4,23 @@ Read [SPEC.md](SPEC.md) for user behaviour and [docs/backlog.md](docs/backlog.md
 for the next deliverable. Check [the architecture](docs/architecture.md) and
 relevant records in `docs/adr/` before changing a technical decision.
 
+## Branches and pull requests
+
+- Never commit or push directly to `main`. Start each backlog item or
+  maintenance task on a short-lived branch from up-to-date `main`. Use
+  `feature/`, `fix/`, `refactor/`, `docs/` or `chore/` and include the
+  item ID when available, such as `feature/fe-01-provider-evaluation`.
+- Keep each commit focused and understandable on its own. Review the
+  staged diff before committing. Push the branch and open a PR against
+  `main` using [the template](.github/pull_request_template.md).
+- Monitor the required GitHub Actions job `check`. Fix failures, address
+  review comments and keep the branch current with `main`. Rerun checks
+  after changes and resolve conversations once addressed.
+- Never merge or enable auto-merge without the user's explicit approval
+  for that PR. A passing check alone does not grant permission. Once
+  approved and all required checks pass, squash merge. GitHub deletes
+  the merged remote branch automatically.
+
 ## Development loop
 
 1. Inspect `git status --short`. Preserve unrelated work. Stay within the
