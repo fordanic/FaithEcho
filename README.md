@@ -42,12 +42,19 @@ make sermon-server
 
 For phones on a trusted network, use `make sermon-server HOST=192.168.1.20`
 with your computer's LAN address. Open the printed `/join` link, scan the
-QR code and choose a language. Once the server prints `Waiting for rtmp://`,
-run this in a second terminal from the same directory.
+QR code and choose a language. To hear translated speech, connect headphones
+to the phone and tap **Listen** or **Écouter** before starting the stream.
+Once the server prints `Waiting for rtmp://`, run this in a second terminal
+from the same directory.
 
 ```sh
 make sermon-stream
 ```
+
+To hear the original Swedish sermon on the Mac while streaming, use
+`make sermon-stream MONITOR=1` in the second terminal instead. FFmpeg sends
+the same excerpt to the default Mac audio output and to FaithEcho. This
+option requires an FFmpeg build with the `audiotoolbox` output device.
 
 The first 135 seconds play in real time. Use `make sermon-stream DURATION=30`
 for a shorter test or `make sermon-stream DURATION=full` for the whole sermon.
