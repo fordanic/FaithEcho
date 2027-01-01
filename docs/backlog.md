@@ -2,7 +2,7 @@
 
 Work from top to bottom. Check off an item when its acceptance criteria
 are demonstrated. The [pilot checklist](../SPEC.md#local-pilot) defines the
-full trial. Next up is FE-04, automating sessions.
+full trial. Next up is FE-05, showing live captions.
 
 ## 1. Establish feasibility
 
@@ -24,9 +24,10 @@ full trial. Next up is FE-04, automating sessions.
 
 ## 2. Follow the service
 
-- [ ] **FE-04 — Automate sessions.** Simulate feed loss with a controllable
-  clock. At 90 seconds, reconnection keeps the session. At 120 seconds,
-  the old session ends and releases its content. A later feed starts fresh.
+- [x] **FE-04 — [Automate sessions](rtmp.md#check-session-recovery).** Simulate
+  feed loss with a controllable clock. At 90 seconds, reconnection keeps the
+  session. At 120 seconds, the old session ends and releases its content.
+  A later feed starts fresh.
 - [ ] **FE-05 — Show live captions.** Two browser sessions on the LAN can
   independently select English or French. A browser test with simulated
   input verifies new attendees start live and see connection status changes.

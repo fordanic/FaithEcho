@@ -4,8 +4,9 @@ Live English and French captions and speech for Swedish church services.
 
 **Current status** — The development environment and a static preview are
 ready. The [FE-02 sample trial](docs/sample-trial.md) can test a local WAV
-with external providers. The [FE-03 RTMP check](docs/rtmp.md) verifies
-local audio pushes and reconnection. Live translation for phones is planned.
+with external providers. The [RTMP check](docs/rtmp.md) verifies local
+audio pushes, session recovery and automatic timeout. Live translation
+for phones is planned.
 
 ## Get started
 
@@ -55,6 +56,6 @@ Coding agents must obtain explicit user approval before merging.
 - [Prioritised backlog](docs/backlog.md)
 - [Provider comparison and two-hour cost estimates](docs/provider-evaluation.md)
 - [Run and evaluate a short sample](docs/sample-trial.md)
-- [Check a local RTMP push and reconnection](docs/rtmp.md)
+- [Check local RTMP pushes and session recovery](docs/rtmp.md)
 - [Architecture](docs/architecture.md) and [initial decision](docs/adr/0001-local-service.md)
 - [Working agreements for coding agents](AGENTS.md)

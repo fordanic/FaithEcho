@@ -65,20 +65,23 @@ def test_receiver_reports_audio_and_loss_for_two_pushes(tmp_path: Path) -> None:
         assert receiver.stdout is not None
         try:
             async with asyncio.timeout(15):
+                waiting = f"Waiting for {url}\n".encode()
+                assert await receiver.stdout.readline() == waiting
                 for _ in range(2):
-                    assert await receiver.stdout.readline() == f"Waiting for {url}\n".encode()
                     async with asyncio.TaskGroup() as tasks:
                         push = tasks.create_task(publish(clip, url))
-                        assert await receiver.stdout.readline() == b"Audio started\n"
+                        assert await receiver.stdout.readline() == b"Audio started. Session 1\n"
                         assert not push.done(), "Audio should arrive before the publisher stops"
                     line = await receiver.stdout.readline()
                     # AAC encoding can add a small amount of padding.
-                    assert line.startswith(b"Audio lost. PCM samples: ")
+                    assert line.startswith(b"Session 1 interrupted. PCM samples: ")
                     assert 15_000 <= int(line.split()[-1]) <= 17_000
+                    assert await receiver.stdout.readline() == waiting
         finally:
             if receiver.returncode is None:
                 receiver.send_signal(signal.SIGINT)
             await asyncio.wait_for(receiver.wait(), 5)
         assert receiver.returncode == 0
+        assert await receiver.stdout.read() == b"Session 1 ended\n"
 
     asyncio.run(scenario())
