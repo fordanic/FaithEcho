@@ -1,4 +1,6 @@
 import asyncio
+import io
+import wave
 
 import pytest
 from aiohttp import ClientSession
@@ -10,16 +12,28 @@ from faithecho.trial import Result, collect, review_app
 def test_private_review_is_temporary_and_escapes_text() -> None:
     async def scenario() -> None:
         clips = {
-            "en": Result(translation="<sample>", audio=bytearray(b"en")),
+            "en": Result(original="Recognised", translation="<sample>", audio=bytearray(b"en")),
             "fr": Result(translation="Bonsoir", audio=bytearray(b"fr")),
         }
-        async with TestServer(review_app(clips, "/secret")) as server, ClientSession() as client:
+        original = b"sv" * 16000
+        app = review_app(clips, "/secret", original, "Första <ordet> & nästa")
+        async with TestServer(app) as server, ClientSession() as client:
             async with client.get(server.make_url("/")) as response:
                 assert response.status == 404
             async with client.get(server.make_url("/secret")) as response:
                 assert response.headers["Cache-Control"] == "no-store"
                 page = await response.text()
                 assert "&lt;sample&gt;" in page and "Bonsoir" in page
+                assert page.count("<audio ") == 3
+                assert 'src="/secret/sv"' in page
+                assert "Första &lt;ordet&gt; &amp; nästa" in page
+                assert "Recognised" in page
+            async with client.get(server.make_url("/secret/sv")) as response:
+                assert response.headers["Cache-Control"] == "no-store"
+                assert response.content_type == "audio/wav"
+                with wave.open(io.BytesIO(await response.read()), "rb") as wav:
+                    assert wav.getframerate() == 16000
+                    assert wav.readframes(wav.getnframes()) == original
             for lang in clips:
                 async with client.get(server.make_url(f"/secret/{lang}")) as response:
                     assert response.headers["Cache-Control"] == "no-store"

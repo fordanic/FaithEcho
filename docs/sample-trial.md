@@ -46,8 +46,11 @@ uv run --locked --env-file .env python -m faithecho.trial local/clip.wav local/r
 The command runs two translation sessions and synthesises each language
 once, independent of listener count. Each rerun can incur charges.
 After processing, open the printed loopback URL on this computer. The optional
-`--review` page serves the translations, Swedish recognition and assembled
-speech from memory for ten minutes. Press Ctrl+C to stop early. Close the
+`--review` page serves the original Swedish excerpt and matching reference
+transcript alongside both translations and their synthesised audio. Expand
+the Swedish recognition under each translation to compare it with the
+reference. Starting one player pauses the others. All three tracks are
+served from memory for ten minutes. Press Ctrl+C to stop early. Close the
 tab after listening. The program writes no audio or transcript files.
 
 ## Interpret the results

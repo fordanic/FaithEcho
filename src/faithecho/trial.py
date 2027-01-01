@@ -47,7 +47,7 @@ def load_clip(audio: Path, text: Path, start: int, seconds: int) -> tuple[bytes,
             if left < start or right > start + seconds:
                 raise ValueError("Choose a clip that includes complete transcript sections")
             selected.append(sections[i + 4].strip())
-    reference = " ".join(selected)
+    reference = "\n\n".join(selected)
     if not reference.strip():
         raise ValueError("No matching transcript sections")
     return pcm, reference
@@ -114,11 +114,15 @@ class Result:
         }
 
     def wav(self) -> bytes:
-        stream = io.BytesIO()
-        with wave.open(stream, "wb") as file:
-            file.setparams((1, 2, OUTPUT_RATE, 0, "NONE", ""))
-            file.writeframes(self.audio)
-        return stream.getvalue()
+        return encode_wav(self.audio, OUTPUT_RATE)
+
+
+def encode_wav(pcm: bytes | bytearray, rate: int) -> bytes:
+    stream = io.BytesIO()
+    with wave.open(stream, "wb") as file:
+        file.setparams((1, 2, rate, 0, "NONE", ""))
+        file.writeframes(pcm)
+    return stream.getvalue()
 
 
 async def collect(pcm: bytes, *, region: str = "eu") -> dict[str, Result]:
@@ -138,7 +142,9 @@ async def collect(pcm: bytes, *, region: str = "eu") -> dict[str, Result]:
     return results
 
 
-def review_app(results: dict[str, Result], path: str) -> web.Application:
+def review_app(
+    results: dict[str, Result], path: str, pcm: bytes, reference: str
+) -> web.Application:
     app = web.Application()
     headers = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
 
@@ -146,31 +152,51 @@ def review_app(results: dict[str, Result], path: str) -> web.Application:
         body = """<!doctype html><html lang="en"><meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>FaithEcho sample</title><style>
-        body{max-width:42rem;margin:2rem auto;padding:0 1rem;font:1.1rem/1.6 system-ui;
-        color:#153f39;background:#f7f5ef}audio{width:100%}summary{cursor:pointer}
-        </style><h1>FaithEcho sample</h1><p>Local review · Listen for meaning, omissions
-        and pronunciation. Pauses between speech requests have been removed.</p>"""
+        body{max-width:88rem;margin:2rem auto;padding:0 1rem;font:1.05rem/1.65 system-ui;
+        color:#153f39;background:#f7f5ef}audio{display:block;width:100%}summary{cursor:pointer}
+        h1,h2{font:normal 2.5rem/1.2 Georgia,serif;margin:0}h2{font-size:1.9rem;margin:.2rem 0 1rem}
+        main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+        section{background:white;border-top:4px solid #285f55;padding:0 1.2rem 1rem}
+        section:first-child{border-color:#b66339}
+        section p{white-space:pre-line;overflow-wrap:anywhere}
+        header{position:sticky;top:0;background:white;padding:1rem 0 .5rem}
+        small{font-weight:600;color:#526962}details{border-top:1px solid #cdd5cd;padding-top:1rem}
+        @media(max-width:60rem){main{grid-template-columns:1fr}}
+        </style><h1>FaithEcho sample</h1><p>Compare the original with each translation.
+        Translated audio omits pauses between speech requests.</p><main>"""
+        body += f"""<section><header><small>Original recording · Reference transcript</small>
+        <h2>Swedish</h2><audio controls aria-label="Original Swedish" src="{path}/sv"></audio>
+        </header><p lang="sv">{html.escape(reference)}</p></section>"""
         for language, name in (("en", "English"), ("fr", "French")):
             result = results[language]
-            body += f"""<h2>{name}</h2><audio controls src="{path}/{language}"></audio>
+            body += f"""<section><header><small>Translation · Synthesised speech</small>
+            <h2>{name}</h2><audio controls aria-label="{name}" src="{path}/{language}"></audio>
+            </header>
             <p lang="{language}">{html.escape(result.translation)}</p>
-            <details><summary>Swedish transcript</summary>
-            <p lang="sv">{html.escape(result.original)}</p></details>"""
+            <details><summary>Swedish recognised by Soniox</summary>
+            <p lang="sv">{html.escape(result.original)}</p></details></section>"""
+        body += """</main><script>
+        const players = document.querySelectorAll("audio");
+        for (const active of players) active.addEventListener("play", () => {
+          for (const other of players) if (other !== active) other.pause();
+        });
+        </script></html>"""
         return web.Response(text=body, content_type="text/html", headers=headers)
 
     async def sound(request: web.Request) -> web.Response:
-        result = results[request.match_info["lang"]]
-        return web.Response(body=result.wav(), content_type="audio/wav", headers=headers)
+        language = request.match_info["lang"]
+        wav = encode_wav(pcm, INPUT_RATE) if language == "sv" else results[language].wav()
+        return web.Response(body=wav, content_type="audio/wav", headers=headers)
 
     app.router.add_get(path, page)
-    app.router.add_get(path + "/{lang:en|fr}", sound)
+    app.router.add_get(path + "/{lang:sv|en|fr}", sound)
     return app
 
 
-async def review(results: dict[str, Result]) -> None:
+async def review(results: dict[str, Result], pcm: bytes, reference: str) -> None:
     """Offer the trial to local listeners for ten minutes, without access logs."""
     path = "/" + secrets.token_urlsafe(24)
-    runner = web.AppRunner(review_app(results, path), access_log=None)
+    runner = web.AppRunner(review_app(results, path, pcm, reference), access_log=None)
     await runner.setup()
     try:
         await web.TCPSite(runner, "127.0.0.1", 0).start()
@@ -212,7 +238,7 @@ async def main() -> None:
         json.dumps({lang: result.summary(reference) for lang, result in results.items()}, indent=2)
     )
     if args.review:
-        await review(results)
+        await review(results, pcm, reference)
 
 
 if __name__ == "__main__":
