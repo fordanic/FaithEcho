@@ -3,7 +3,9 @@
 import asyncio
 import json
 from importlib.resources import files
+from ipaddress import ip_address
 
+import segno
 from aiohttp import web
 
 from .sessions import Sessions
@@ -44,9 +46,10 @@ class Captions:
             clear(queue)
         self._send(self._status())
 
-    def publish(self, language: str, text: str) -> None:
-        if text and self._sessions.current is not None:
-            self._send(encode(text=text), language)
+    def publish(self, language: str, text: str, swedish: str = "") -> None:
+        if (text or swedish) and self._sessions.current is not None:
+            data = encode(text=text, sv=swedish) if swedish else encode(text=text)
+            self._send(data, language)
 
     def _send(self, data: bytes, language: str | None = None) -> None:
         for queue, selected in list(self._clients.items()):
@@ -90,9 +93,31 @@ def encode(**fields: str | bool) -> bytes:
     return f"data: {json.dumps(fields)}\n\n".encode()
 
 
+def attendee_url(host: str, port: int) -> str:
+    ip = ip_address(host)
+    authority = f"[{ip}]" if ip.version == 6 else str(ip)
+    return f"http://{authority}:{port}/"
+
+
 def attendee_app(feed: Captions) -> web.Application:
     app = web.Application()
     static = files("faithecho") / "static"
+
+    async def join(request: web.Request) -> web.Response:
+        # Use the actual interface and port, independent of Host and query parameters.
+        if request.transport is None:
+            raise web.HTTPServiceUnavailable()
+        host, port = request.transport.get_extra_info("sockname")[:2]
+        address = attendee_url(host, port)
+        template = (static / "join.html").read_text(encoding="utf-8")
+        page = template.format(
+            address=address,
+            qr=segno.make_qr(address).png_data_uri(scale=12),
+            preview="" if ip_address(host).is_loopback else "hidden",
+        )
+        return web.Response(
+            text=page, content_type="text/html", headers={"Cache-Control": "no-store"}
+        )
 
     async def asset(request: web.Request) -> web.Response:
         name = request.path.lstrip("/") or "index.html"
@@ -105,5 +130,6 @@ def attendee_app(feed: Captions) -> web.Application:
 
     for path in ("/", "/style.css", "/app.js"):
         app.router.add_get(path, asset)
+    app.router.add_get("/join", join)
     app.router.add_get("/events/{language:en|fr}", feed.subscribe)
     return app

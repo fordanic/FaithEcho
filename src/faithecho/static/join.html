@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Join FaithEcho</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body class="join">
+    <main>
+      <div class="invitation">
+        <div class="brand">
+          <svg viewBox="0 0 42 42" width="40" height="40" aria-hidden="true">
+            <rect width="42" height="42" rx="13" fill="#174c42"/>
+            <path d="M9 19v4m6-10v16m6-21v26m6-21v16m6-10v4"
+                  fill="none" stroke="#fff9e9" stroke-linecap="round" stroke-width="2.6"/>
+          </svg>
+          FaithEcho
+        </div>
+        <h1>Scan for live captions</h1>
+        <p>Join the church Wi-Fi, then scan the code with your phone’s camera.</p>
+        <p lang="fr">Connectez-vous au Wi-Fi de l’église et scannez le code pour lire les sous-titres en direct.</p>
+      </div>
+      <div class="code">
+        <img src="{qr}" alt="QR code for live captions" width="396" height="396">
+        <a href="{address}">{address}</a>
+      </div>
+    </main>
+    <aside {preview}><strong>Local preview only.</strong> For phones, restart with
+      <code>--host</code> and the computer’s Wi-Fi address, then open <code>/join</code> there.</aside>
+  </body>
+</html>
