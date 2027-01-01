@@ -24,12 +24,20 @@ def test_shared_streams_emit_before_feed_ends_without_logging_content(
 ) -> None:
     caplog.set_level(logging.DEBUG)
     targets: list[str] = []
+    spoken: list[tuple[str, str]] = []
+    complete = asyncio.Event()
     release = asyncio.Event()
 
     async def audio() -> AsyncIterator[bytes]:
         yield b"private-audio"
         await release.wait()
         yield b"last-frame"
+
+    async def speak(language: str, text: str) -> bytes:
+        spoken.append((language, text))
+        if len(spoken) == 2:
+            complete.set()
+        return b"private-speech"
 
     async def stream(request: web.Request) -> web.WebSocketResponse:
         socket = web.WebSocketResponse()
@@ -55,7 +63,7 @@ def test_shared_streams_emit_before_feed_ends_without_logging_content(
         return socket
 
     async def scenario() -> None:
-        feed = Captions()
+        feed = Captions(speak=speak)
         provider = web.Application()
         provider.router.add_get("/", stream)
         async with (
@@ -77,7 +85,10 @@ def test_shared_streams_emit_before_feed_ends_without_logging_content(
                         assert "live" in await event(response)
                         assert await event(response) == 'data: {"text": "", "sv": "private-en"}\n'
                         assert await event(response) == 'data: {"text": "translation-en"}\n'
+                    assert not spoken  # Flush the unpunctuated tail when each stream ends.
                     release.set()
+                await complete.wait()
+                assert sorted(spoken) == [("en", "translation-en"), ("fr", "translation-fr")]
                 assert "interrupted" in await event(first)
                 feed.end()
                 assert "waiting" in await event(first)
