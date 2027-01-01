@@ -49,5 +49,6 @@ Coding agents must obtain explicit user approval before merging.
 
 - [Specification and pilot criteria](SPEC.md)
 - [Prioritised backlog](docs/backlog.md)
+- [Provider comparison and two-hour cost estimates](docs/provider-evaluation.md)
 - [Architecture](docs/architecture.md) and [initial decision](docs/adr/0001-local-service.md)
 - [Working agreements for coding agents](AGENTS.md)
