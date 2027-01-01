@@ -2,7 +2,12 @@ UV ?= uv
 PORT ?= 8000
 RUN = $(UV) run --locked
 
-.PHONY: check sync run format lint typecheck test
+HOST = 127.0.0.1
+RTMP_PORT ?= 1935
+SONIOX_REGION ?= eu
+DURATION = 135
+
+.PHONY: check sync run sermon-server sermon-stream format lint typecheck test
 
 check: sync lint typecheck test
 
@@ -11,6 +16,14 @@ sync:
 
 run:
 	$(RUN) python -m faithecho.live --port $(PORT)
+
+sermon-server:
+	$(RUN) --env-file .env python -m faithecho.live --live \
+		--soniox-region "$(SONIOX_REGION)" --host "$(HOST)" --port "$(PORT)" --rtmp-port "$(RTMP_PORT)"
+
+sermon-stream:
+	ffmpeg -v error -re -i local/sample_sermon.wav $(if $(filter full,$(DURATION)),,-t "$(DURATION)") \
+		-vn -c:a aac -f flv "rtmp://127.0.0.1:$(RTMP_PORT)/live/service"
 
 format:
 	$(RUN) ruff format .

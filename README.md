@@ -22,6 +22,34 @@ Stop it with Ctrl+C. For another port, use `make run PORT=8080`.
 The [QR preview](http://127.0.0.1:8000/join) points to this computer only.
 Follow [the phone guide](docs/captions.md) to display a code for the LAN.
 
+## Rehearse with the sample sermon
+
+Install [FFmpeg](docs/rtmp.md), put the recording at `local/sample_sermon.wav`
+and set the [provider keys](docs/sample-trial.md#run-a-paid-trial) in a private
+`.env`. **Streaming sends audio to paid services even if nobody joins.**
+Use a recording cleared for the selected region. The default is EU. For a
+US project, add `SONIOX_REGION=us` to the server command.
+
+In the first terminal, start the server on this computer.
+
+```sh
+make sermon-server
+```
+
+For phones on a trusted network, use `make sermon-server HOST=192.168.1.20`
+with your computer's LAN address. Open the printed `/join` link, scan the
+QR code and choose a language. Once the server prints `Waiting for rtmp://`,
+run this in a second terminal from the same directory.
+
+```sh
+make sermon-stream
+```
+
+The first 135 seconds play in real time. Use `make sermon-stream DURATION=30`
+for a shorter test or `make sermon-stream DURATION=full` for the whole sermon.
+When playback ends, the server waits for another stream. Stop it with Ctrl+C.
+If port 1935 is busy, pass the same `RTMP_PORT=19355` to both commands.
+
 ## Development
 
 Install the matching headless Chromium for browser tests after cloning
