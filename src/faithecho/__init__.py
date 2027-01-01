@@ -1,0 +1,1 @@
+"""FaithEcho local translation service."""

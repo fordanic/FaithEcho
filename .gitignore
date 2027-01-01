@@ -1,0 +1,19 @@
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+build/
+dist/
+*.egg-info/
+.DS_Store
+
+# Local credentials, test recordings and provider responses
+.env
+.env.*
+!.env.example
+local/

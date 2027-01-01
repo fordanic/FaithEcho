@@ -1,0 +1,42 @@
+# FaithEcho
+
+Live English and French captions and speech for Swedish church services.
+
+**Current status** — The development environment and a static preview are
+ready. RTMP, translation, audio playback and phone access are planned.
+
+## Get started
+
+Install [uv](https://docs.astral.sh/uv/) and GNU Make. Run these commands
+from the repository root. No API credentials or Node.js installation are needed.
+
+```sh
+make check
+make run
+```
+
+Open [the preview](http://127.0.0.1:8000) on this computer. Stop it with
+Ctrl+C. For another port, use `make run PORT=8080`. The preview serves only
+`src/faithecho/static/` on the loopback interface.
+
+## Development
+
+| Command | Purpose |
+| --- | --- |
+| `make sync` | Install Python 3.12 and locked dependencies into the project environment using uv. |
+| `make check` | Sync, check formatting, lint, type-check and run the default tests, as in CI. |
+| `make format` | Apply Ruff formatting. |
+| `make lint` | Check formatting and lint without editing files. |
+| `make typecheck` | Run mypy in strict mode. |
+| `make test` | Run pytest with external provider tests excluded. |
+
+Use `uv run --locked pytest tests/integration -q` for focused feedback.
+Keep local recordings under the ignored `local/` directory, outside the
+served files. Do not commit credentials or service content.
+
+## Project guide
+
+- [Specification and pilot criteria](SPEC.md)
+- [Prioritised backlog](docs/backlog.md)
+- [Architecture](docs/architecture.md) and [initial decision](docs/adr/0001-local-service.md)
+- [Working agreements for coding agents](AGENTS.md)
