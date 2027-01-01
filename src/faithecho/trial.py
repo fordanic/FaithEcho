@@ -18,7 +18,7 @@ from pathlib import Path
 import aiohttp
 from aiohttp import web
 
-from .providers import INPUT_RATE, OUTPUT_RATE, SONIOX, Providers
+from .providers import INPUT_RATE, OUTPUT_RATE, SONIOX, ProviderError, Providers
 from .sample import Caption, Event, Speech, run_sample
 
 
@@ -224,11 +224,7 @@ if __name__ == "__main__":
         # Never echo third-party payloads, private text or request headers.
         while isinstance(error, ExceptionGroup):
             error = error.exceptions[0]
-        if isinstance(error, RuntimeError) and str(error) == "Soniox error 401":
-            raise SystemExit("Soniox 401. Check the key and its project region.") from None
-        if isinstance(error, RuntimeError) and re.fullmatch(
-            r"(Google speech HTTP|Soniox error) \d+", str(error)
-        ):
+        if isinstance(error, ProviderError):
             raise SystemExit(str(error)) from None
         if isinstance(error, aiohttp.WSServerHandshakeError):
             raise SystemExit(f"Soniox handshake HTTP {error.status}") from None

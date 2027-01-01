@@ -95,3 +95,17 @@ def test_soniox_region_defaults_to_eu_and_us_requires_explicit_selection() -> No
                 providers.Providers(session, "synthetic", "test-key", region="auto")
 
     asyncio.run(scenario())
+
+
+def test_soniox_billing_errors_are_actionable_without_echoing_provider_data() -> None:
+    error = providers.soniox_error(402, "organization_balance_exhausted")
+    assert str(error) == "Soniox 402. Organisation balance exhausted. Add credit in the console."
+    assert (
+        str(providers.soniox_error(402, "private text"))
+        == "Soniox 402. Check project billing and usage limits."
+    )
+    assert (
+        str(providers.soniox_error(401, None))
+        == "Soniox 401. Check the key and its project region."
+    )
+    assert str(providers.soniox_error("private text", None)) == "Soniox request failed."

@@ -21,6 +21,24 @@ INPUT_RATE = 16_000
 OUTPUT_RATE = 24_000
 
 
+class ProviderError(RuntimeError):
+    """Local diagnostic safe to show without raw provider messages."""
+
+
+def soniox_error(code: object, reason: object) -> ProviderError:
+    if code == 401:
+        return ProviderError("Soniox 401. Check the key and its project region.")
+    if code == 402:
+        if reason == "organization_balance_exhausted":
+            return ProviderError(
+                "Soniox 402. Organisation balance exhausted. Add credit in the console."
+            )
+        return ProviderError("Soniox 402. Check project billing and usage limits.")
+    if isinstance(code, int) and 400 <= code <= 599:
+        return ProviderError(f"Soniox error {code}")
+    return ProviderError("Soniox request failed.")
+
+
 class Providers:
     def __init__(
         self, http: aiohttp.ClientSession, soniox: str, google: str, *, region: str = "eu"
@@ -62,7 +80,7 @@ class Providers:
                 while True:
                     message = await ws.receive_json(timeout=30)
                     if "error_code" in message:
-                        raise RuntimeError(f"Soniox error {message['error_code']}")
+                        raise soniox_error(message["error_code"], message.get("error_type"))
                     original = translated = ""
                     for token in message.get("tokens", []):
                         if not token["is_final"] or token["text"] in ("<end>", "<fin>"):
@@ -91,7 +109,7 @@ class Providers:
             allow_redirects=False,
         ) as response:
             if response.status != 200:
-                raise RuntimeError(f"Google speech HTTP {response.status}")
+                raise ProviderError(f"Google speech HTTP {response.status}")
             wav = base64.b64decode((await response.json())["audioContent"], validate=True)
         with wave.open(io.BytesIO(wav), "rb") as audio:
             if (audio.getnchannels(), audio.getsampwidth(), audio.getframerate()) != (
