@@ -1,0 +1,122 @@
+"""Serve live captions locally. Only --live sends RTMP audio to a paid service."""
+
+import argparse
+import asyncio
+import os
+from collections.abc import AsyncIterator, Callable
+from contextlib import aclosing
+
+import aiohttp
+from aiohttp import web
+
+from .captions import Captions, attendee_app
+from .providers import SONIOX, Providers
+from .rtmp import audio
+from .sample import Caption
+
+type Translate = Callable[[str, AsyncIterator[bytes]], AsyncIterator[Caption]]
+
+
+async def relay(feed: Captions, frames: AsyncIterator[bytes], translate: Translate) -> None:
+    """Share one streaming translation per language across all subscribers."""
+    inputs = {lang: asyncio.Queue[bytes | None](maxsize=32) for lang in ("en", "fr")}
+
+    async def chunks(lang: str) -> AsyncIterator[bytes]:
+        while (data := await inputs[lang].get()) is not None:
+            yield data
+
+    async def captions(lang: str) -> None:
+        async for caption in translate(lang, chunks(lang)):
+            feed.publish(lang, caption.translation)
+
+    first = await anext(frames, None)
+    if not first:
+        raise SystemExit("No audio received. Check the RTMP port and FFmpeg input format.")
+    feed.connect()
+    async with asyncio.TaskGroup() as tasks:
+        for lang, queue in inputs.items():
+            queue.put_nowait(first)
+            tasks.create_task(captions(lang))
+        del first
+        try:
+            async for data in frames:
+                for queue in inputs.values():
+                    await queue.put(data)
+        finally:
+            feed.disconnect()
+        for queue in inputs.values():
+            await queue.put(None)
+
+
+async def demo(feed: Captions) -> None:
+    lines = [
+        ("Welcome to our Sunday service.", "Bienvenue à notre culte du dimanche."),
+        (" It’s good to be together this morning.", " Quel plaisir de nous retrouver ce matin."),
+        (" Let’s take a moment to be still.", " Prenons un moment de silence."),
+        (
+            " Think of someone who made time for you this week.",
+            " Pensez à une personne qui vous a consacré du temps cette semaine.",
+        ),
+        (
+            " Perhaps it was a neighbour who stopped to listen.",
+            " Peut-être un voisin qui a pris le temps de vous écouter.",
+        ),
+        (
+            " How can we offer that same kindness to someone else today?",
+            " Comment offrir cette même attention à quelqu’un aujourd’hui ?",
+        ),
+    ]
+    while True:
+        feed.connect()
+        for english, french in lines:
+            await asyncio.sleep(2)
+            feed.publish("en", english)
+            feed.publish("fr", french)
+        await asyncio.sleep(3)
+        feed.end()
+
+
+async def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--live", action="store_true", help="Send RTMP audio to paid recognition")
+    parser.add_argument("--rtmp-port", type=int, default=1935)
+    parser.add_argument("--soniox-region", choices=tuple(SONIOX), default="eu")
+    args = parser.parse_args()
+    key = os.getenv("SONIOX_API_KEY", "").strip()
+    if args.live and not key:
+        parser.error("Set SONIOX_API_KEY for --live")
+    if not 1 <= args.rtmp_port <= 65535:
+        parser.error("Choose an RTMP port between 1 and 65535")
+
+    feed = Captions(demo=not args.live)
+    runner = web.AppRunner(
+        attendee_app(feed), access_log=None, handler_cancellation=True, shutdown_timeout=1
+    )
+    await runner.setup()
+    try:
+        await web.TCPSite(runner, args.host, args.port).start()
+        print(f"Open http://{args.host}:{args.port}/", flush=True)
+        if not args.live:
+            await demo(feed)
+            return
+        url = f"rtmp://127.0.0.1:{args.rtmp_port}/live/service"
+        async with aiohttp.ClientSession() as http:
+            client = Providers(http, key, "", region=args.soniox_region)
+            while True:
+                async with aclosing(audio(url)) as frames:
+                    await relay(feed, frames, client.translate)
+    finally:
+        feed.end()
+        await runner.cleanup()
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        pass
+    except Exception as error:
+        # Never include audio, credentials or provider payloads in diagnostics.
+        raise SystemExit(f"Captions stopped ({type(error).__name__}). Check setup.") from None

@@ -1,4 +1,4 @@
-"""Network adapters for the opt-in Soniox and Google sample trial."""
+"""Server-side adapters for opt-in Soniox and Google processing."""
 
 import asyncio
 import base64
@@ -50,7 +50,9 @@ class Providers:
         self.soniox = soniox
         self.google = google
 
-    async def translate(self, language: str, pcm: bytes) -> AsyncIterator[Caption]:
+    async def translate(
+        self, language: str, pcm: bytes | AsyncIterator[bytes]
+    ) -> AsyncIterator[Caption]:
         headers = {"Authorization": f"Bearer {self.soniox}"}
         async with self.http.ws_connect(self.endpoint, headers=headers) as ws:
             await ws.send_json(
@@ -66,17 +68,21 @@ class Providers:
             start = time.monotonic()
 
             async def send_audio() -> None:
-                chunk = INPUT_RATE * 2 // 10  # 100 ms of signed 16-bit mono audio
-                for pos in range(0, len(pcm), chunk):
-                    data = pcm[pos : pos + chunk]
-                    due = start + (pos + len(data)) / (INPUT_RATE * 2)
-                    await asyncio.sleep(max(0, due - time.monotonic()))
-                    await ws.send_bytes(data)
+                if isinstance(pcm, bytes):
+                    chunk = INPUT_RATE * 2 // 10  # Pace prerecorded samples at 100 ms.
+                    for pos in range(0, len(pcm), chunk):
+                        data = pcm[pos : pos + chunk]
+                        due = start + (pos + len(data)) / (INPUT_RATE * 2)
+                        await asyncio.sleep(max(0, due - time.monotonic()))
+                        await ws.send_bytes(data)
+                else:
+                    async for data in pcm:
+                        await ws.send_bytes(data)
                 await ws.send_str("")
 
             end = None
             async with asyncio.TaskGroup() as tasks:
-                tasks.create_task(send_audio())
+                sender = tasks.create_task(send_audio())
                 while True:
                     message = await ws.receive_json(timeout=30)
                     if "error_code" in message:
@@ -94,6 +100,8 @@ class Providers:
                     if original or translated:
                         yield Caption(original, translated, end)
                     if message.get("finished"):
+                        if not sender.done():
+                            raise ProviderError("Recognition ended before the feed stopped.")
                         break
 
     async def speak(self, language: str, text: str) -> bytes:
