@@ -3,9 +3,10 @@
 Live English and French captions and speech for Swedish church services.
 
 **Current status** — Attendees can [scan a QR code](docs/captions.md)
-and read English or French captions with optional Swedish text. Run a
-sample service offline or connect a local RTMP push to paid recognition.
-Attendee audio is planned.
+and read English or French captions with optional Swedish text. Tap
+**Listen** to hear translated speech through headphones. Run a sample
+service offline or connect a local RTMP push to paid recognition and
+speech synthesis.
 
 ## Get started
 
@@ -18,6 +19,9 @@ make run
 
 Open [the sample service](http://127.0.0.1:8000) on this computer. Switch
 languages or turn on **Show Swedish** as the example captions arrive.
+Sample playback uses an installed voice in the selected language.
+The [live setup](docs/captions.md#use-a-swedish-recording-with-paid-providers)
+requires both Soniox and Google keys and incurs costs even with no listeners.
 Stop it with Ctrl+C. For another port, use `make run PORT=8080`.
 The [QR preview](http://127.0.0.1:8000/join) points to this computer only.
 Follow [the phone guide](docs/captions.md) to display a code for the LAN.

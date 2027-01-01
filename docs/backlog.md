@@ -2,7 +2,7 @@
 
 Work from top to bottom. Check off an item when its acceptance criteria
 are demonstrated. The [pilot checklist](../SPEC.md#local-pilot) defines the
-full trial. Next up is FE-07, independent speech playback.
+full trial. Next up is FE-08, the full service pilot.
 
 ## 1. Establish feasibility
 
@@ -39,7 +39,8 @@ full trial. Next up is FE-07, independent speech playback.
   a phone, choose a language without signing in and toggle matching Swedish
   text. A manual phone scan opened captions and allowed language selection.
   Two browser sessions verified independent Swedish visibility.
-- [ ] **FE-07 — Listen independently.** Verify audio starts on a tap, plays
+- [x] **FE-07 — [Listen independently](captions.md#check-independent-playback).**
+  Verify audio starts on a tap, plays
   once in order and continues through RTMP loss and timeout. Test that
   reconnecting a phone or switching languages clears only that phone's queue.
 

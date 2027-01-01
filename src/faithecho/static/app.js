@@ -2,6 +2,10 @@ const labels = {
   en: {
     title: "Live captions", demo: "Sample service", latest: "↓ Back to live",
     show: "Show Swedish",
+    listen: "Listen", stop: "Stop listening", headphones: "Use headphones",
+    listening: "Listening", playing: "Playing", delay: " s delay",
+    failed: "Audio unavailable. Tap to retry.", missed: "A segment was unavailable.",
+    noVoice: "Install an English voice for the demo.",
     smaller: "Smaller text", larger: "Larger text",
     connecting: "Connecting…", offline: "Reconnecting…", waiting: "Waiting for audio",
     live: "Connected", interrupted: "Interrupted",
@@ -11,6 +15,10 @@ const labels = {
   fr: {
     title: "Sous-titres", demo: "Service de démonstration", latest: "↓ Retour au direct",
     show: "Afficher le suédois",
+    listen: "Écouter", stop: "Arrêter l’écoute", headphones: "Utilisez des écouteurs",
+    listening: "Écoute en cours", playing: "Lecture", delay: " s de décalage",
+    failed: "Audio indisponible. Réessayez.", missed: "Un segment était indisponible.",
+    noVoice: "Installez une voix française pour la démo.",
     smaller: "Réduire le texte", larger: "Agrandir le texte",
     connecting: "Connexion…", offline: "Reconnexion…", waiting: "En attente du son",
     live: "En direct", interrupted: "Interrompu",
@@ -23,6 +31,7 @@ const byId = id => document.getElementById(id);
 const log = document.querySelector('[role="log"]');
 const languages = document.querySelectorAll(".languages button");
 const swedish = byId("swedish");
+const playback = new Playback();
 let source;
 let copy;
 let size = 1;
@@ -77,6 +86,7 @@ function subscribe(language) {
   source?.close();
   document.documentElement.lang = language;
   copy = labels[language];
+  playback.reset(copy);
   for (const id of ["title", "demo", "latest", "show"]) byId(id).textContent = copy[id];
   for (const id of ["smaller", "larger"]) byId(id).ariaLabel = copy[id];
   for (const button of languages) button.ariaPressed = String(button.lang === language);
@@ -88,13 +98,16 @@ function subscribe(language) {
     const message = JSON.parse(event.data);
     if (message.status) {
       byId("demo").hidden = !message.demo;
+      playback.connected(message.demo);
       statusText(message.status);
     } else {
       append(message.text, message.sv);
     }
   };
   source.onerror = event => {
-    if (event.target === source) statusText("offline");
+    if (event.target !== source) return;
+    playback.reset(copy);
+    statusText("offline");
   };
 }
 
@@ -122,5 +135,5 @@ swedish.onchange = () => {
 };
 byId("smaller").onclick = () => resize(-1);
 byId("larger").onclick = () => resize(1);
-window.addEventListener("pagehide", () => { source?.close(); reset(); });
+window.addEventListener("pagehide", () => { source?.close(); playback.reset(copy); reset(); });
 window.addEventListener("pageshow", () => subscribe(document.documentElement.lang));
