@@ -117,6 +117,36 @@ def test_independent_ordered_playback_across_loss_timeout_switch_and_reconnect(
     asyncio.run(scenario())
 
 
+def test_listen_is_in_view_before_scrolling_on_phones() -> None:
+    async def scenario() -> None:
+        feed = Captions(speak=speak)
+        async with TestServer(attendee_app(feed)) as server, async_playwright() as playwright:
+            browser = await playwright.chromium.launch()
+            try:
+                page = await browser.new_page(is_mobile=True, has_touch=True)
+                await page.add_init_script(CONTROLLED_AUDIO)
+                for width, height in [(320, 480), (390, 664), (844, 390)]:
+                    await page.set_viewport_size({"width": width, "height": height})
+                    await page.goto(str(server.make_url("/")))
+                    listen = page.get_by_role("button", name="Listen")
+                    await expect(listen).to_be_enabled()
+                    # Check before tap, since Playwright scrolls offscreen targets into view.
+                    await expect(listen).to_be_in_viewport(ratio=1, timeout=1000)
+                    await page.get_by_role("button", name="Français").tap()
+                    french = page.get_by_role("button", name="Écouter")
+                    await expect(french).to_be_in_viewport(ratio=1, timeout=1000)
+                    await french.tap()
+                    await expect(page.locator("#audio-state")).to_have_text("Écoute en cours")
+                    assert await page.evaluate(
+                        "scrollY === 0 && document.body.scrollWidth <= innerWidth"
+                    )
+            finally:
+                feed.end()
+                await browser.close()
+
+    asyncio.run(scenario())
+
+
 def test_native_audio_plays_each_buffer_once_at_normal_speed() -> None:
     async def synthetic(language: str, text: str) -> bytes:
         # A marker followed by 100 ms of silence.

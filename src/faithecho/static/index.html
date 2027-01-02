@@ -71,11 +71,6 @@
             <button id="larger" aria-label="Larger text">A+</button>
           </div>
         </div>
-        <div class="reader">
-          <p id="empty">Connecting…</p>
-          <div role="log" aria-live="polite" tabindex="0" aria-labelledby="title"></div>
-          <button id="latest" hidden>↓ Back to live</button>
-        </div>
         <div class="listen-bar">
           <button id="listen" aria-pressed="false" disabled>
             <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"
@@ -89,6 +84,11 @@
             <span id="audio-state" aria-live="polite"></span>
             <span id="lag"></span>
           </div>
+        </div>
+        <div class="reader">
+          <p id="empty">Connecting…</p>
+          <div role="log" aria-live="polite" tabindex="0" aria-labelledby="title"></div>
+          <button id="latest" hidden>↓ Back to live</button>
         </div>
       </section>
     </main>
