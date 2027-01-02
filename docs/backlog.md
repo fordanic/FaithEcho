@@ -60,6 +60,14 @@ comparison and the FE-08 pilot. Questions 1–2 cover Swedish recognition,
   and French listeners assess naturalness, meaning, names and omissions.
   Apply the preferred improvements and verify the effect on caption delay
   and cost before the pilot.
+  - [x] **FE-09a — [Compare English wording](english-phrasing.md).** Review
+    filler and repetition edits alongside the existing English and Swedish
+    from one stream. Include repeatable examples and keep attendee output
+    unchanged during evaluation.
+  - [ ] **FE-09b — Assess and apply the preferred wording.** Review edits
+    with listeners, including missed restarts and lost emphasis. Evaluate
+    broader idiomatic phrasing and French separately. Check meaning, delay
+    and cost before adopting changes for captions and speech.
 - [ ] **FE-10 — Evaluate speech rhythm.** Hold text and voice constant and
   compare current phrase splitting with natural pause boundaries. Then
   compare voices with the same boundaries. Have listeners assess rhythm

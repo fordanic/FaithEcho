@@ -76,6 +76,12 @@ A later connection starts a new session.
 
 ## Local pilot
 
+Before the group trial, reviewers can [compare English wording](docs/english-phrasing.md)
+from one rehearsal feed. Keep the Swedish transcript, attendee captions
+and speech unchanged during this comparison. Reviewers can hold the
+display while the service continues. Clear the review on session expiry
+or connection loss, including any held text.
+
 Use a Swedish recording suitable for testing with external providers.
 Run a 90–120 minute session with 5–10 simultaneous attendees. Cover both
 languages and both reading and listening. Up to 30 attendees is a later

@@ -170,6 +170,8 @@ def attendee_app(feed: Captions) -> web.Application:
 
     async def asset(request: web.Request) -> web.Response:
         name = request.path.lstrip("/") or "index.html"
+        if name == "compare":
+            name = "compare.html"
         mime = {"html": "text/html", "css": "text/css", "js": "text/javascript"}
         return web.Response(
             body=(static / name).read_bytes(),
@@ -177,7 +179,16 @@ def attendee_app(feed: Captions) -> web.Application:
             headers={"Cache-Control": "no-store"},
         )
 
-    for path in ("/", "/style.css", "/app.js", "/playback.js"):
+    for path in (
+        "/",
+        "/style.css",
+        "/app.js",
+        "/playback.js",
+        "/compare",
+        "/compare.css",
+        "/compare.js",
+        "/english.js",
+    ):
         app.router.add_get(path, asset)
     app.router.add_get("/join", join)
     app.router.add_get("/{kind:events|speech}/{language:en|fr}", feed.subscribe)

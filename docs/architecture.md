@@ -16,6 +16,14 @@ the provider groups its updates. Hiding Swedish changes only the current
 page. Session expiry, language changes and browser reconnection clear
 both texts together.
 
+The optional [English comparison](english-phrasing.md) uses the same
+live-only English event stream as an attendee. The browser applies trial
+edits to a bounded copy of the translated text. It never writes changes
+back to the feed or synthesis queue. Holding the view freezes just the
+rendered text. Session expiry or connection loss clears both the screen
+and the reading window. In demo mode the page closes the stream and
+shows fixed synthetic examples.
+
 Each live session owns one ordered synthesis queue per language.
 Translation deltas reach captions immediately. The same phrase splitter
 as the sample trial sends completed phrases to Google, including any
