@@ -118,7 +118,7 @@ button:disabled { opacity: .4; cursor: default }
   display: flex;
   align-items: center;
   gap: 1.2rem;
-  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   padding: 1.1rem 0;
   margin: 0 2.5rem;
 }
@@ -155,6 +155,7 @@ button:disabled { opacity: .4; cursor: default }
   .invitation h1 { max-width: none; margin-top: .65em; font-size: 2rem }
   .invitation p { max-width: none; margin: .6rem 0 }
   .code img { max-width: 21rem }
+  .tools, .reader { margin: 0 1.1rem }
   .tools { flex-wrap: wrap }
   .swedish { order: 3; margin: 0; width: 100%; padding: 0; justify-content: space-between }
   .swedish input { order: 2 }
@@ -173,7 +174,6 @@ button:disabled { opacity: .4; cursor: default }
   .birds { display: none }
   h1 { font-size: clamp(1.88rem, 8vw, 2.4rem) }
   #demo { font-size: .65rem }
-  .tools, .reader { margin: 0 1.1rem }
   .tools { padding: .9rem 0 .4rem }
   .languages button { padding: 0 .85rem; font-size: .9rem }
   .sizes button { width: 2.7rem }
@@ -186,4 +186,12 @@ button:disabled { opacity: .4; cursor: default }
   .brand { font-size: 1.3rem }
   .listen-bar { margin: 0 .6rem; gap: .55rem }
   #listen { padding: .6rem .7rem }
+}
+@media (max-height: 600px) {
+  header { padding-block: .5rem }
+  .scene { min-height: 0; padding: .65rem 1.1rem }
+  .scene svg { width: auto; mask-image: linear-gradient(90deg, transparent, black 45%) }
+  .scene h1 { margin: 0; font-size: 1.65rem }
+  .tools, .listen-bar { padding-block: .35rem }
+  [role=log] { padding-block: .75rem }
 }
