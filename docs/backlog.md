@@ -47,6 +47,10 @@ inviting the FE-08 pilot group. Item IDs stay stable when priorities change.
 
 ## 4. Rehearse and improve quality
 
+Use the [listener questionnaire](listener-questionnaire.md) for each
+comparison and the FE-08 pilot. Questions 1–2 cover Swedish recognition,
+3–6 cover translation, 7–9 cover speech and 10 covers listening comfort.
+
 - [x] **FE-11 — [Capture Chrome tab audio](browser-capture.md).** Share
   one tab on the host without saving a recording. Keep local playback
   enabled and publish audio to the existing RTMP receiver. Verify a
