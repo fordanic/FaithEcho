@@ -117,5 +117,6 @@ Coding agents must obtain explicit user approval before merging.
 - [Run and evaluate a short sample](docs/sample-trial.md)
 - [Check local RTMP pushes and session recovery](docs/rtmp.md)
 - [Follow live captions on phones](docs/captions.md)
+- [Interview testers with the listener questionnaire](docs/listener-questionnaire.md)
 - [Architecture](docs/architecture.md) and [initial decision](docs/adr/0001-local-service.md)
 - [Working agreements for coding agents](AGENTS.md)
