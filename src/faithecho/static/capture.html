@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tab audio · FaithEcho</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/capture.css">
+    <script defer src="/capture.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 42 42" width="40" height="40" aria-hidden="true">
+          <rect width="42" height="42" rx="13" fill="#174c42"/>
+          <path d="M9 19v4m6-10v16m6-21v26m6-21v16m6-10v4"
+                fill="none" stroke="#fff9e9" stroke-linecap="round" stroke-width="2.6"/>
+        </svg>
+        FaithEcho
+      </div>
+      <span class="tag">Local rehearsal</span>
+    </header>
+    <main>
+      <div class="banner">
+        <h1>Share tab audio</h1>
+        <svg viewBox="0 0 180 92" fill="none" aria-hidden="true">
+          <circle cx="100" cy="46" r="44" fill="#f3bb84"/>
+          <path d="M6 44v4m10-10v16m10-26v36m10-28v20m10-14v8m10-24v40m10-50v60m10-42v24m10-34v44m10-8V32m10 8v12m10-28v44m10-50v56m10-38v20m10-26v32m10-24v16m10-10v4"
+            stroke="#184f43" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <section>
+        <ol>
+          <li>Open the service in another Chrome tab. Pause at your starting point.</li>
+          <li>Choose <strong>Start capture</strong>, select the service under <strong>Chrome Tab</strong> and turn on <strong>Share tab audio</strong>.</li>
+          <li>Click <strong>Share</strong>, then play the service. You can still hear it through your computer’s speakers.</li>
+        </ol>
+        <div class="controls">
+          <div role="status">
+            <span id="status">Ready</span>
+            <p id="message">Start the sermon server before sharing.</p>
+          </div>
+          <div class="signal">
+            <label for="level">Tab audio</label>
+            <meter min="0" max="1" value="0" id="level"></meter>
+          </div>
+          <button type="button" id="start">Start capture</button>
+          <button type="button" id="stop" hidden>Stop capture</button>
+        </div>
+        <p class="notice">Live translation can incur charges even while paused. Share only audio
+          cleared for external processing. FaithEcho sends no video and saves no recording.</p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -11,6 +11,10 @@ Swedish. International visitors should be able to join just as easily.
 The first trial runs on one computer and its local network. A prerecorded
 Swedish service played over RTMP stands in for a live church audio feed.
 The local test source pushes audio to FaithEcho on the same computer.
+It can play a local file or capture audio from a single Chrome tab.
+For tab rehearsals the operator selects the tab and explicitly shares
+its audio. Keep playback audible locally, send only audio, and stop the
+push when the operator stops capture or Chrome ends sharing.
 The church's actual audio setup and feed direction remain open.
 
 ## Attendee experience
@@ -124,13 +128,15 @@ fixtures by default. Run paid provider tests only when explicitly invoked.
    automatically, and show translated captions on a phone over the LAN.
 3. **Complete the attendee experience.** Add QR entry, optional paired Swedish
    text, shared audio with independent playback and connection feedback.
-4. **Run the pilot.** Test the full duration with 5–10 attendees, review the
+4. **Rehearse and improve quality.** Use browser tab capture (FE-11) to
+   rehearse with varied service material. Evaluate and improve translation
+   phrasing (FE-09) and speech rhythm (FE-10) before the group trial.
+5. **Run the pilot.** Test the full duration with 5–10 attendees, review the
    results and prioritise the next changes based on what they experienced.
 
 ### Technical decisions
 
 - Use [Soniox and Google Standard voices](docs/adr/0002-mvp-providers.md)
-  for the MVP. Revisit translation phrasing and speech rhythm after the
-  end-to-end pilot.
+  as the baseline for the pre-pilot quality comparisons.
 - Use a [local RTMP push](docs/adr/0003-local-rtmp-push.md) for the prerecorded
-  test source.
+  test source, including [tab audio](docs/adr/0006-browser-capture.md).

@@ -46,6 +46,13 @@ The first decoded samples start or resume a session. When the pipe closes,
 the receiver starts another listener and waits asynchronously so the
 two-minute timer can run even if no publisher returns.
 
+The [browser capture publisher](adr/0006-browser-capture.md) runs only
+on the operator's loopback interface. A Chrome tab selected through the
+sharing dialog supplies mono PCM via Web Audio and a same-origin WebSocket.
+FFmpeg encodes this as the same audio-only RTMP stream as a file rehearsal.
+The attendee server exposes no capture routes. Either publisher can feed
+the local sample counter or the live server, one at a time.
+
 `Sessions` owns the current state and calls its release function once at
 timeout or shutdown. It uses the event loop's monotonic clock and checks
 the deadline again on reconnect. A feed returning at exactly 120 seconds

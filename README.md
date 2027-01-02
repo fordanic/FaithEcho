@@ -26,6 +26,17 @@ Stop it with Ctrl+C. For another port, use `make run PORT=8080`.
 The [QR preview](http://127.0.0.1:8000/join) points to this computer only.
 Follow [the phone guide](docs/captions.md) to display a code for the LAN.
 
+## Rehearse with a Chrome tab
+
+Play a service in desktop Chrome without downloading a copy. Follow the
+[tab capture guide](docs/browser-capture.md) for phone setup, region
+selection and a free local receiver test. Live translation incurs charges.
+
+Start `make sermon-server` in one terminal and `make browser-capture` in
+another. Open the [capture page](http://127.0.0.1:8765/) in Chrome on the
+same computer. Click **Start capture**, choose the service tab and enable
+**Share tab audio**. Use **Stop capture** when finished.
+
 ## Rehearse with the sample sermon
 
 Install [FFmpeg](docs/rtmp.md), put the recording at `local/sample_sermon.wav`
