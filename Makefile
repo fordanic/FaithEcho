@@ -6,6 +6,7 @@ HOST = 127.0.0.1
 RTMP_PORT ?= 1935
 SONIOX_REGION ?= eu
 DURATION = 135
+MONITOR = 0
 
 .PHONY: check sync run sermon-server sermon-stream format lint typecheck test
 
@@ -22,8 +23,9 @@ sermon-server:
 		--soniox-region "$(SONIOX_REGION)" --host "$(HOST)" --port "$(PORT)" --rtmp-port "$(RTMP_PORT)"
 
 sermon-stream:
-	ffmpeg -v error -re -i local/sample_sermon.wav $(if $(filter full,$(DURATION)),,-t "$(DURATION)") \
-		-vn -c:a aac -f flv "rtmp://127.0.0.1:$(RTMP_PORT)/live/service"
+	ffmpeg -v error -re $(if $(filter full,$(DURATION)),,-t "$(DURATION)") -i local/sample_sermon.wav \
+		-vn -c:a aac -f flv "rtmp://127.0.0.1:$(RTMP_PORT)/live/service" \
+		$(if $(filter 1,$(MONITOR)),-f audiotoolbox -)
 
 format:
 	$(RUN) ruff format .
