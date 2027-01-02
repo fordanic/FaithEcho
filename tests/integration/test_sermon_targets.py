@@ -36,3 +36,18 @@ def test_sermon_stream_limits_playback_and_matches_the_local_listener() -> None:
     assert server[server.index("--rtmp-port") + 1] == "19355"
     assert full[-1] == "rtmp://127.0.0.1:19355/live/service"
     assert "-t" not in full
+
+
+def test_mac_monitor_plays_the_same_excerpt_as_the_rtmp_push() -> None:
+    assert "audiotoolbox" not in dry_run("sermon-stream")
+    stream = dry_run("sermon-stream", "MONITOR=1", "DURATION=30")
+    assert stream.count("-i") == 1
+    # An input limit applies to both outputs. An output limit would leave one playing.
+    assert stream.index("-t") < stream.index("-i")
+    assert stream[stream.index("-t") + 1] == "30"
+    assert "rtmp://127.0.0.1:1935/live/service" in stream
+    assert stream[-3:] == ["-f", "audiotoolbox", "-"]
+
+    full = dry_run("sermon-stream", "MONITOR=1", "DURATION=full")
+    assert "-t" not in full
+    assert "audiotoolbox" in full
