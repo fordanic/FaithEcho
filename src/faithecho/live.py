@@ -127,6 +127,7 @@ async def serve(
         address = attendee_url(*runner.addresses[0][:2])
         print(f"Open {address}", flush=True)
         print(f"Show the QR code at {address}join", flush=True)
+        print(f"Compare English captions at {address}compare", flush=True)
         if translate is None:
             await demo(feed)
             return

@@ -1,0 +1,43 @@
+body { max-width: 74rem }
+.heading { background: linear-gradient(110deg, #f8edda, #f8e2c3); padding: 1.8rem 2rem }
+h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem) }
+.heading p { margin: .6rem 0 0 }
+section { padding: 0 2rem 1rem }
+.actions, label, #examples:not([hidden]) { display: flex; align-items: center; gap: .6rem }
+.actions { justify-content: space-between; flex-wrap: wrap; padding: 1rem 0 }
+label { min-height: 44px; cursor: pointer; font-weight: 600 }
+input { accent-color: #184f43; width: 1.1rem; height: 1.1rem; margin: 0 }
+button { min-width: 44px; background: #e8eee8; font-size: 1.35rem }
+button:hover:not(:disabled) { background: #d7e5df }
+#hold { padding: .5rem 1rem; font-size: .95rem; color: white; background: #184f43 }
+#hold:hover { background: #103c33 }
+#position { min-width: 3.6rem; text-align: center; font-variant-numeric: tabular-nums }
+.versions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem }
+article { background: #f1f5f0; border-radius: 1rem; padding: 1.25rem }
+article h2 { margin: 0; font-size: .95rem; color: #356052 }
+article p {
+  margin: .65rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  max-height: 6lh;
+  font: 1.45rem/1.5 Georgia, serif;
+}
+mark { background: #ffddad; color: #693817; border-radius: .2rem }
+#current.plain mark { background: transparent; color: inherit }
+.source { background: transparent; padding: 1.25rem .25rem }
+.source p { font: 1.1rem/1.55 system-ui; max-height: 4lh }
+#counts, footer { color: #48635e; font-size: .94rem }
+#counts { padding-top: 1rem; border-top: 1px solid var(--line); margin: 0 }
+footer { margin-top: 1.3rem; text-align: center }
+a { color: #184f43; font-weight: 600; white-space: nowrap }
+@media (max-width: 650px) {
+  .heading, article { padding: 1rem }
+  section { padding-inline: .85rem }
+  .actions { padding: .6rem 0 }
+  .versions { grid-template-columns: minmax(0, 1fr); gap: .6rem }
+  article p { font-size: 1.19rem; max-height: 5lh }
+  .source p { font-size: 1rem; max-height: 3lh }
+  #status { font-size: .76rem; text-align: center }
+  footer { margin: 1rem }
+}

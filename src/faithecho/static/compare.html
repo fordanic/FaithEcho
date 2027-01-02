@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Compare English captions · FaithEcho</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/compare.css">
+    <script defer src="/english.js"></script>
+    <script defer src="/compare.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 42 42" width="40" height="40" aria-hidden="true">
+          <rect width="42" height="42" rx="13" fill="#174c42"/>
+          <path d="M9 19v4m6-10v16m6-21v26m6-21v16m6-10v4"
+                fill="none" stroke="#fff9e9" stroke-linecap="round" stroke-width="2.6"/>
+        </svg>
+        FaithEcho
+      </div>
+      <span role="status" id="status">Connecting…</span>
+    </header>
+    <main>
+      <div class="heading">
+        <h1>Compare English captions</h1>
+        <p>Read both versions against the same Swedish transcript.
+          Only this page shows the proposed edits.</p>
+      </div>
+      <section>
+        <div class="actions">
+          <label><input id="highlight" type="checkbox" checked> Highlight edits</label>
+          <div id="examples" hidden>
+            <button type="button" id="prev" aria-label="Previous example">←</button>
+            <span id="position"></span>
+            <button type="button" id="next" aria-label="Next example">→</button>
+          </div>
+          <button type="button" id="hold" hidden>Hold text</button>
+        </div>
+        <div class="versions">
+          <article>
+            <h2>Current English</h2>
+            <p id="current" tabindex="0" aria-label="Current English"></p>
+          </article>
+          <article>
+            <h2>Candidate English</h2>
+            <p id="candidate" tabindex="0" aria-label="Candidate English"></p>
+          </article>
+        </div>
+        <article class="source">
+          <h2>Swedish transcript</h2>
+          <p id="swedish" lang="sv" tabindex="0" aria-label="Svensk text"></p>
+        </article>
+        <p id="counts"></p>
+      </section>
+    </main>
+    <footer>Which version sounds more natural? Check meaning, emphasis, names and numbers.
+      <a href="/">Open the attendee page</a></footer>
+  </body>
+</html>

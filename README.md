@@ -26,6 +26,14 @@ Stop it with Ctrl+C. For another port, use `make run PORT=8080`.
 The [QR preview](http://127.0.0.1:8000/join) points to this computer only.
 Follow [the phone guide](docs/captions.md) to display a code for the LAN.
 
+## Compare English phrasing
+
+With `make run`, open the [English comparison](http://127.0.0.1:8000/compare)
+to step through four offline examples. During a sermon rehearsal, use
+the printed `/compare` link to compare current and edited captions from
+the same stream. The [review guide](docs/english-phrasing.md) explains
+which edits to check. Attendee captions and speech stay unchanged.
+
 ## Rehearse with a Chrome tab
 
 Play a service in desktop Chrome without downloading a copy. Follow the
