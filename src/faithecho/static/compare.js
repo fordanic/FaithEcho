@@ -24,6 +24,54 @@ let held = false;
 const pairs = [];
 const limit = 2400;
 
+// Keep only counters and the choices needed to revise the current rating.
+// Offline examples can be revisited. Live text can only move forward.
+const rating = byId("rating");
+const download = byId("download");
+const totals = {current: 0, candidate: 0, tie: 0, restart: 0, emphasis: 0, meaning: 0};
+const exampleRatings = [];
+let revision = 0;
+let heldRevision = -1;
+let selections = [];
+
+function showTotals() {
+  const {current, candidate, tie, restart, emphasis, meaning} = totals;
+  byId("totals").textContent = `Current ${current} · Candidate ${candidate} · Tie ${tie}`;
+  byId("flags").textContent =
+    `Missed restart ${restart} · Lost emphasis ${emphasis} · Changed meaning ${meaning}`;
+  download.disabled = current + candidate + tie === 0;
+}
+
+function showRating(visible) {
+  rating.hidden = !visible;
+  byId("hint").hidden = visible;
+  for (const input of rating.querySelectorAll("input")) {
+    input.checked = selections.includes(input.value);
+  }
+  byId("issues").disabled = !selections.length;
+}
+
+rating.onchange = () => {
+  for (const key of selections) totals[key]--;
+  selections = [...new FormData(rating).values()];
+  for (const key of selections) totals[key]++;
+  if (!byId("examples").hidden) exampleRatings[index] = selections;
+  byId("issues").disabled = false;
+  showTotals();
+};
+
+download.onclick = () => {
+  const mode = byId("examples").hidden ? "rehearsal" : "offline examples";
+  const report = [
+    `FaithEcho · English ${mode}`, byId("totals").textContent, byId("flags").textContent
+  ];
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([report.join("\n")], {type: "text/plain;charset=utf-8"}));
+  link.download = "faithecho-english-totals.txt";
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
+
 function render() {
   const englishText = pairs.map(pair => pair.en).join("");
   const {text, edits} = editEnglish(englishText);
@@ -54,16 +102,29 @@ function example(number) {
   pairs.push({sv, en});
   byId("position").textContent = (index + 1) + " of " + examples.length;
   render();
+  selections = exampleRatings[index] || [];
+  showRating(true);
 }
 
 function setHeld(value) {
   held = value;
   hold.textContent = held ? "Resume live" : "Hold text";
+  if (held && heldRevision !== revision) {
+    heldRevision = revision;
+    selections = [];
+  }
+  showRating(held && Boolean(current.textContent.trim()));
   if (!held) render();
 }
 
 function reset() {
   pairs.length = 0;
+  exampleRatings.length = 0;
+  revision = 0;
+  heldRevision = -1;
+  selections = [];
+  for (const key in totals) totals[key] = 0;
+  showTotals();
   setHeld(false);
   hold.hidden = true;
 }
@@ -77,6 +138,7 @@ function statusText(state) {
 // As on the attendee page, new Swedish after English starts a pair.
 // Retire both sides together, even while the reviewer holds the view.
 function append({sv = "", text}) {
+  if (text) revision++;
   let pair = pairs.at(-1);
   if (!pair || (sv && pair.en)) {
     pair = {sv: "", en: ""};

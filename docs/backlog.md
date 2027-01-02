@@ -68,6 +68,9 @@ comparison and the FE-08 pilot. Questions 1–2 cover Swedish recognition,
     with listeners, including missed restarts and lost emphasis. Evaluate
     broader idiomatic phrasing and French separately. Check meaning, delay
     and cost before adopting changes for captions and speech.
+    - [x] [Rate English passages](english-phrasing.md#rate-a-passage) on
+      the comparison page and download anonymous counts. Verify that
+      revising a rating replaces it and session expiry clears the review.
 - [ ] **FE-10 — Evaluate speech rhythm.** Hold text and voice constant and
   compare current phrase splitting with natural pause boundaries. Then
   compare voices with the same boundaries. Have listeners assess rhythm

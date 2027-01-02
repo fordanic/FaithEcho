@@ -1,4 +1,4 @@
-# FE-09a · Compare English captions
+# FE-09 · Compare and rate English captions
 
 The first review asks whether removing a few common hesitations and
 restarts makes English easier to read without changing the message.
@@ -29,6 +29,29 @@ These examples are independent of the cycling sample on the attendee page.
    to 2,400 characters per language in its rolling window. It clears even
    a held passage when the session expires or the connection is lost.
 
+## Rate a passage
+
+On an offline example or after **Hold text**, choose **Prefer current**,
+**Prefer candidate** or **Tie**. Skip the passage if you cannot judge.
+Flag any problems you noticed in the candidate, even if you preferred it.
+
+- **Missed restart** means a false start or accidental repeat is still there.
+- **Lost emphasis** means the edit removed a deliberate repetition.
+- **Changed meaning** includes a lost negation, name, number or reference.
+
+The totals update immediately. Changing your choice replaces the earlier
+rating. You can revisit each offline example. During a rehearsal, finish
+rating before you resume. Holding again counts as a new passage once more
+English arrives. A Swedish update alone keeps the same rating. The windows
+can overlap, so focus on a new thought each time.
+
+Choose **Download totals** before leaving the page or ending the session.
+The text file contains the mode and counts only. Keep the latest download
+per reviewer and session in `local/`. Each download covers all ratings so
+far. Keep practice examples separate from rehearsal results. An interrupted
+feed leaves time to download during the two-minute grace period. A page
+reload, lost browser connection or session timeout clears the ratings.
+
 ## What to check
 
 The candidate removes standalone hesitations such as *um*, *uhh* and
@@ -40,9 +63,10 @@ look like a repeat until more letters arrive. The rules cannot infer intent.
 
 Use [questions 3–6](listener-questionnaire.md#english-translation) for each
 version. Check whether a change affects a name, number, negation, scriptural
-reference or deliberate emphasis. Record a preference or a tie, observed
-problems and how much you tested. Keep only anonymous notes in `local/`.
-Do not copy the passage into the notes.
+reference or deliberate emphasis. Note how many minutes you tested and
+whether you could follow the Swedish. Investigate meaning or emphasis
+flags before choosing a version, even if most ratings favour the edits.
+Keep only anonymous notes in `local/`. Do not copy the passage into them.
 
 This comparison isolates wording. It cannot establish the end-to-end delay
 or speech cost of adopting a candidate. Check those separately before

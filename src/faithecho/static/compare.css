@@ -29,6 +29,17 @@ mark { background: #ffddad; color: #693817; border-radius: .2rem }
 .source p { font: 1.1rem/1.55 system-ui; max-height: 4lh }
 #counts, footer { color: #48635e; font-size: .94rem }
 #counts { padding-top: 1rem; border-top: 1px solid var(--line); margin: 0 }
+fieldset { margin: 1rem 0 0; padding: 0; border: 0; min-width: 0 }
+legend { padding: 0; font-weight: 700 }
+.choices, .summary { display: flex; flex-wrap: wrap; column-gap: 1.4rem; align-items: center }
+.choices label { font-weight: 500 }
+fieldset:disabled label { color: #64736d; cursor: default }
+.summary { justify-content: space-between; gap: .75rem; background: #f1f5f0; border-radius: 1rem;
+  margin-top: 1rem; padding: 1rem; font-variant-numeric: tabular-nums }
+#download { font-size: .95rem; padding: .5rem 1rem; background: #184f43; color: white }
+#download:hover:not(:disabled) { background: #103c33 }
+#flags, .privacy { color: #48635e; font-size: .88rem; margin-top: .35rem }
+.privacy { margin: .75rem 0 0 }
 footer { margin-top: 1.3rem; text-align: center }
 a { color: #184f43; font-weight: 600; white-space: nowrap }
 @media (max-width: 650px) {

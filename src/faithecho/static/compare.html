@@ -52,9 +52,37 @@
           <p id="swedish" lang="sv" tabindex="0" aria-label="Svensk text"></p>
         </article>
         <p id="counts"></p>
+        <form id="rating" hidden autocomplete="off">
+          <fieldset>
+            <legend>Which reads more naturally?</legend>
+            <div class="choices">
+              <label><input type="radio" name="choice" value="current"> Prefer current</label>
+              <label><input type="radio" name="choice" value="candidate"> Prefer candidate</label>
+              <label><input type="radio" name="choice" value="tie"> Tie</label>
+            </div>
+          </fieldset>
+          <fieldset id="issues" disabled>
+            <legend>Any problems with the candidate?</legend>
+            <div class="choices">
+              <label><input type="checkbox" name="issue" value="restart"> Missed restart</label>
+              <label><input type="checkbox" name="issue" value="emphasis"> Lost emphasis</label>
+              <label><input type="checkbox" name="issue" value="meaning"> Changed meaning</label>
+            </div>
+          </fieldset>
+        </form>
+        <p id="hint">Hold text to rate an English passage.</p>
+        <div class="summary">
+          <div aria-live="polite">
+            <strong id="totals"></strong>
+            <div id="flags"></div>
+          </div>
+          <button type="button" id="download" disabled>Download totals</button>
+        </div>
+        <p class="privacy">Ratings stay on this device and clear when you leave, lose connection
+          or the session ends. Downloads contain counts only.</p>
       </section>
     </main>
-    <footer>Which version sounds more natural? Check meaning, emphasis, names and numbers.
+    <footer>Check meaning, emphasis, names and numbers.
       <a href="/">Open the attendee page</a></footer>
   </body>
 </html>

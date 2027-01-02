@@ -31,8 +31,10 @@ Follow [the phone guide](docs/captions.md) to display a code for the LAN.
 With `make run`, open the [English comparison](http://127.0.0.1:8000/compare)
 to step through four offline examples. During a sermon rehearsal, use
 the printed `/compare` link to compare current and edited captions from
-the same stream. The [review guide](docs/english-phrasing.md) explains
-which edits to check. Attendee captions and speech stay unchanged.
+the same stream. Choose **Hold text** to rate a passage, then **Resume live**.
+Use **Download totals** before the session ends to keep anonymous counts.
+The [review guide](docs/english-phrasing.md) explains which edits to check.
+Attendee captions and speech stay unchanged.
 
 ## Rehearse with a Chrome tab
 
