@@ -1,6 +1,8 @@
 # 0002 — Use Soniox and Google Standard voices for the end-to-end MVP
 
-**Status** — Accepted for the MVP. Revisit after the pilot.
+**Status** — Accepted as the baseline. The [backlog](../backlog.md) now
+schedules FE-09 and FE-10 before the group pilot, superseding the timing
+below. The provider selection is unchanged.
 
 ## Context
 

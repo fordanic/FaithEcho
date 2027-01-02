@@ -2,7 +2,8 @@
 
 Work from top to bottom. Check off an item when its acceptance criteria
 are demonstrated. The [pilot checklist](../SPEC.md#local-pilot) defines the
-full trial. Next up is FE-08, the full service pilot.
+full trial. Use FE-11 for rehearsals, then finish FE-09 and FE-10 before
+inviting the FE-08 pilot group. Item IDs stay stable when priorities change.
 
 ## 1. Establish feasibility
 
@@ -44,22 +45,27 @@ full trial. Next up is FE-08, the full service pilot.
   once in order and continues through RTMP loss and timeout. Test that
   reconnecting a phone or switching languages clears only that phone's queue.
 
-## 4. Evaluate the pilot
+## 4. Rehearse and improve quality
 
-- [ ] **FE-08 — Run a full service.** Complete the pilot checklist with
-  5–10 attendees over 90–120 minutes. Compare caption delay and projected
-  two-hour costs with targets. Collect separate English and French listener
-  assessments of comprehension and pronunciation. Report audio delay and
-  usability issues without retaining session content.
-
-## 5. Improve quality after the end-to-end pilot
-
+- [x] **FE-11 — [Capture Chrome tab audio](browser-capture.md).** Share
+  one tab on the host without saving a recording. Keep local playback
+  enabled and publish audio to the existing RTMP receiver. Verify a
+  synthetic signal, missing audio, cancellation, stopping and restarting.
 - [ ] **FE-09 — Evaluate translation phrasing.** Compare current captions
   with an alternative translation of the same Swedish text. Have English
   and French listeners assess naturalness, meaning, names and omissions.
-  Record the preferred approach and its effect on caption delay and cost.
+  Apply the preferred improvements and verify the effect on caption delay
+  and cost before the pilot.
 - [ ] **FE-10 — Evaluate speech rhythm.** Hold text and voice constant and
   compare current phrase splitting with natural pause boundaries. Then
   compare voices with the same boundaries. Have listeners assess rhythm
   and clarity in both languages. Check playback delay and cost before
-  changing the defaults.
+  changing the defaults. Verify the chosen changes in a rehearsal.
+
+## 5. Evaluate the pilot
+
+- [ ] **FE-08 — Run a full service.** After FE-09 and FE-10, complete the
+  pilot checklist with 5–10 attendees over 90–120 minutes. Compare caption
+  delay and projected two-hour costs with targets. Collect separate English
+  and French listener assessments of comprehension and pronunciation.
+  Report audio delay and usability issues without retaining session content.
