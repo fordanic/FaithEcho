@@ -1,4 +1,5 @@
 import asyncio
+from pathlib import Path
 
 from aiohttp.test_utils import TestServer
 from playwright.async_api import async_playwright, expect
@@ -86,16 +87,100 @@ def test_offline_review_uses_repeatable_examples_on_a_phone() -> None:
                 await expect(page.get_by_role("status")).to_have_text("Offline examples")
                 await expect(page.locator("#current")).to_contain_text("um")
                 await expect(page.locator("#candidate")).not_to_contain_text("um")
+                await page.get_by_label("Prefer candidate").check()
+                totals = page.locator("#totals")
+                await expect(totals).to_have_text("Current 0 · Candidate 1 · Tie 0")
                 await page.get_by_label("Highlight edits").uncheck()
                 await expect(page.locator("#current mark").first).to_have_css(
                     "background-color", "rgba(0, 0, 0, 0)"
                 )
                 await page.get_by_role("button", name="Next example").click()
                 await expect(page.locator("#candidate")).to_contain_text("Holy, holy, holy")
+                await expect(page.get_by_label("Prefer candidate")).not_to_be_checked()
+                await page.get_by_label("Tie", exact=True).check()
                 await page.get_by_role("button", name="Previous example").click()
                 await expect(page.locator("#current")).to_contain_text("um")
+                await expect(page.get_by_label("Prefer candidate")).to_be_checked()
+                await page.get_by_label("Prefer current").check()
+                await expect(totals).to_have_text("Current 1 · Candidate 0 · Tie 1")
                 assert await page.evaluate("document.body.scrollWidth <= innerWidth")
+                await page.reload()
+                await expect(totals).to_have_text("Current 0 · Candidate 0 · Tie 0")
             finally:
+                await browser.close()
+
+    asyncio.run(scenario())
+
+
+def test_rate_only_held_english_and_download_anonymous_counts(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        feed = Captions()
+        feed.connect()
+        async with TestServer(attendee_app(feed)) as server, async_playwright() as pw:
+            browser = await pw.chromium.launch()
+            try:
+                page = await browser.new_page()
+                await page.goto(str(server.make_url("/compare")))
+                await expect(page.get_by_role("status")).to_have_text("Connected")
+                hold = page.get_by_role("button", name="Hold text")
+                resume = page.get_by_role("button", name="Resume live")
+                candidate = page.get_by_label("Prefer candidate")
+                totals = page.locator("#totals")
+                feed.publish("en", "", "Vi ber.")
+                await hold.click()
+                await expect(candidate).not_to_be_visible()
+                await resume.click()
+                feed.publish("en", "We we pray.")
+                await expect(page.locator("#current")).to_have_text("We we pray.")
+                await expect(candidate).not_to_be_visible()
+                await hold.click()
+                await candidate.check()
+                await page.get_by_label("Lost emphasis").check()
+                await resume.click()
+                feed.publish("en", "", " Frid.")
+                await expect(page.locator("#swedish")).to_contain_text("Frid.")
+                await hold.click()
+                await expect(candidate).to_be_checked()
+                await expect(page.get_by_label("Lost emphasis")).to_be_checked()
+                await page.get_by_label("Lost emphasis").uncheck()
+                feed.publish("en", " Peace.")
+                await page.get_by_label("Missed restart").check()
+                await resume.click()
+                await expect(page.locator("#current")).to_contain_text("Peace.")
+                await hold.click()
+                await expect(candidate).not_to_be_checked()
+                await expect(page.get_by_label("Missed restart")).not_to_be_checked()
+                await page.get_by_label("Prefer current").check()
+                await page.get_by_label("Changed meaning").check()
+                feed.disconnect()
+                await expect(page.get_by_role("status")).to_have_text("Interrupted")
+                await expect(totals).to_have_text("Current 1 · Candidate 1 · Tie 0")
+                async with page.expect_download() as download:
+                    await page.get_by_role("button", name="Download totals").click()
+                path = tmp_path / "report.txt"
+                await (await download.value).save_as(path)
+                assert path.read_text().splitlines() == [
+                    "FaithEcho · English rehearsal",
+                    "Current 1 · Candidate 1 · Tie 0",
+                    "Missed restart 1 · Lost emphasis 0 · Changed meaning 1",
+                ]
+                feed.end()
+                await expect(page.get_by_role("status")).to_have_text("Waiting for audio")
+                await expect(candidate).not_to_be_visible()
+                await expect(totals).to_have_text("Current 0 · Candidate 0 · Tie 0")
+                await expect(page.get_by_role("button", name="Download totals")).to_be_disabled()
+                feed.connect()
+                feed.publish("en", "Welcome.")
+                await expect(page.locator("#current")).to_have_text("Welcome.")
+                await hold.click()
+                await expect(page.get_by_label("Changed meaning")).not_to_be_checked()
+                await candidate.check()
+                await page.evaluate("stream.dispatchEvent(new Event('error'))")
+                await expect(page.locator("#current")).to_be_empty()
+                await expect(totals).to_have_text("Current 0 · Candidate 0 · Tie 0")
+                assert await page.evaluate("!localStorage.length && !sessionStorage.length")
+            finally:
+                feed.end()
                 await browser.close()
 
     asyncio.run(scenario())

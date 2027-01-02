@@ -20,9 +20,12 @@ The optional [English comparison](english-phrasing.md) uses the same
 live-only English event stream as an attendee. The browser applies trial
 edits to a bounded copy of the translated text. It never writes changes
 back to the feed or synthesis queue. Holding the view freezes just the
-rendered text. Session expiry or connection loss clears both the screen
-and the reading window. In demo mode the page closes the stream and
-shows fixed synthetic examples.
+rendered text. The page keeps aggregate counts and the current rating in
+memory. Only a new English update makes the next hold a new rating. In
+demo mode it closes the stream and keeps a separate rating for each fixed
+example. The optional text download contains the review mode and counts.
+No ratings go to the server. Leaving the page, session expiry or connection
+loss clears the totals, selections and reading window.
 
 Each live session owns one ordered synthesis queue per language.
 Translation deltas reach captions immediately. The same phrase splitter
